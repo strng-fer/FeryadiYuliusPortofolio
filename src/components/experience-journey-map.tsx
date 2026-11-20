@@ -166,8 +166,8 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'brin-thesis',
     stageNumber: 6,
-    period: 'August 2026 – October 2026',
-    yearRange: 'Aug - Oct 2026',
+    period: 'September 2025 – October 2026',
+    yearRange: 'Sep 2025 - Oct 2026',
     title: 'Data Science Thesis Student',
     company: 'Badan Riset dan Inovasi Nasional (BRIN RI)',
     location: 'Bandung, West Java, Indonesia',
