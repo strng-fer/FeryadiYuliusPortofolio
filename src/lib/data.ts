@@ -552,7 +552,7 @@ export const EXPERIENCE_DATA = {
             title: "AI Engineer",
             company: "Great Giant Foods (GGF)",
             logo: "/images/logo-ggf.png",
-            description: "Developing deep learning and computer vision pipelines for precision agriculture, specializing in real-time pineapple detection, automated fruit counting, and plantation yield monitoring using YOLO and PyTorch from aerial drone and field camera imagery."
+            description: "Building an end-to-end computer vision pipeline for Guava Crystal packing — detection, counting, sizing, ripeness, defect, and malformation grading — processing 25,000+ fruits per day, trained on 700+ curated ripeness samples, with processing latency cut from 30 seconds to ~1 second using YOLO and PyTorch."
         },
         {
             date: "August 2026 – October 2026",

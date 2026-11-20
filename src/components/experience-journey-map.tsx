@@ -202,16 +202,16 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackColor: 'border-accent/60 text-accent bg-accent/10',
     status: 'active',
     statusLabel: 'Active Mission 🌟',
-    summary: 'Developing deep learning and computer vision pipelines for precision agriculture across large-scale pineapple plantations. Specialized in real-time pineapple detection, automated fruit counting, and plantation yield monitoring using YOLO and PyTorch from aerial drone and field camera imagery.',
+    summary: 'Building an end-to-end computer vision pipeline for Guava Crystal packing on the production line. Covers detection, counting, sizing, ripeness, defect, and malformation grading with YOLO and PyTorch, serving 25,000+ fruits per day at near real-time speed.',
     impactPoints: [
-      'Engineered deep learning object detection pipelines (YOLO & PyTorch) to accurately detect and localize pineapple fruits and plants across different growth stages.',
-      'Designed real-time inference workflows for aerial drone and field camera video streams, generating bounding boxes and confidence scores for automated yield estimation.',
-      'Built robust data preprocessing and augmentation pipelines for agricultural field conditions, resolving challenges with dense foliage, occlusion, and weed interference.',
-      'Evaluated model inference latency and tracking pipelines to support autonomous counting and precision crop management.'
+      'Built an end-to-end computer vision pipeline for Guava Crystal packing: detection, counting, sizing, ripeness, defect, and malformation grading.',
+      'Detects more than 25,000 fruits per day on the packing line.',
+      'Acquired and curated more than 700 ripeness samples to train the grading model.',
+      'Redesigned and optimized the pipeline, reducing processing delay from 30 seconds to near real time (~1 second).'
     ],
-    skills: ['AI Engineering', 'YOLO', 'PyTorch', 'Computer Vision', 'OpenCV', 'Precision Agriculture', 'Drone CV'],
+    skills: ['AI Engineering', 'YOLO', 'PyTorch', 'Computer Vision', 'OpenCV', 'Precision Agriculture', 'Model Optimization'],
     projectAnchor: '#projects',
-    projectAnchorText: 'Explore Pineapple Detection System 🍍'
+    projectAnchorText: 'Explore Computer Vision Projects 🍈'
   }
 ];
 
