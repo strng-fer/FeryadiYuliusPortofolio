@@ -274,7 +274,7 @@ export function ExperienceJourneyMap() {
         initial={{ opacity: 0, y: 15 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-card/60 backdrop-blur-md pixel-border"
+        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-card pixel-border"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
@@ -467,7 +467,7 @@ export function ExperienceJourneyMap() {
         >
           <PixelCard className="p-6 md:p-8 relative overflow-hidden border-2 border-primary/30">
             {/* Background subtle glowing radial gradient */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+            <div className="absolute top-0 right-0 w-80 h-80 pointer-events-none -mr-20 -mt-20 bg-[radial-gradient(circle,hsl(var(--primary)/0.10),transparent_70%)]" />
 
             <div className="relative z-10 space-y-6">
               {/* Header row: Company, Role, Badges */}

@@ -396,7 +396,7 @@ export default function Home() {
             >
               {/* Category Filter Tabs */}
               <div className="flex flex-col items-center mb-8 sm:mb-10">
-                <div className="inline-flex p-1.5 rounded-xl bg-muted/60 dark:bg-muted/30 border border-border/80 backdrop-blur-md shadow-xs gap-1.5 flex-wrap justify-center max-w-full">
+                <div className="inline-flex p-1.5 rounded-xl bg-muted dark:bg-muted/30 border border-border/80 shadow-xs gap-1.5 flex-wrap justify-center max-w-full">
                   {PROJECT_CATEGORIES.map((cat) => {
                     const isActive = selectedCategory === cat.id;
                     const count = categoryCounts[cat.id];
@@ -490,7 +490,7 @@ export default function Home() {
                         <div className="relative overflow-hidden rounded-t-sm">
                           <Image src={project.image} alt={project.title} width={600} height={400} className="w-full h-48 object-cover image-pixelated rounded-t-sm" data-ai-hint={project.dataAiHint} />
                           {project.collaboration && (
-                            <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background/95 dark:bg-zinc-950/90 backdrop-blur-md border border-border shadow-md">
+                            <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background dark:bg-zinc-950 border border-border shadow-md">
                               {project.collaborationLogo && (
                                 <div className="w-5 h-5 rounded-xs bg-white flex items-center justify-center p-0.5 shrink-0 shadow-2xs">
                                   <Image
@@ -571,7 +571,7 @@ export default function Home() {
                               data-ai-hint={project.dataAiHint} 
                             />
                             {project.collaboration && (
-                              <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background/95 dark:bg-zinc-950/90 backdrop-blur-md border border-border shadow-md">
+                              <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background dark:bg-zinc-950 border border-border shadow-md">
                                 {project.collaborationLogo && (
                                   <div className="w-5 h-5 rounded-xs bg-white flex items-center justify-center p-0.5 shrink-0 shadow-2xs">
                                     <Image

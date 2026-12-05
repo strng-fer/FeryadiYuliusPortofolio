@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface RetroNavBadgeProps {
@@ -26,18 +25,9 @@ export function RetroNavBadge({ isVisible, className }: RetroNavBadgeProps) {
   if (!isVisible) return null;
 
   return (
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ 
-        scale: 1,
-        rotate: [0, 8, -8, 0]
-      }}
-      transition={{
-        scale: { type: "spring", stiffness: 500, damping: 15 },
-        rotate: { repeat: Infinity, duration: 2.5 }
-      }}
+    <div
       className={cn(
-        "absolute -top-1 -right-1 z-10",
+        "absolute -top-1 -right-1 z-10 anim-seal",
         "w-4 h-4",
         "flex items-center justify-center",
         "bg-red-500",
@@ -60,16 +50,9 @@ export function RetroNavBadge({ isVisible, className }: RetroNavBadgeProps) {
         backgroundColor: '#ef4444'
       }}
     >
-      <motion.div
-        animate={{ 
-          scale: [1, 1.1, 1]
-        }}
-        transition={{
-          scale: { repeat: Infinity, duration: 1.5 }
-        }}
-      >
+      <div className="anim-pulse">
         <MiniPixelExclamation />
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

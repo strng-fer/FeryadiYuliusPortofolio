@@ -32,7 +32,7 @@ const PixelCard = ({ className, children, delay = 0, ...props }: PixelCardProps)
     }}
     whileTap={{ scale: 0.98 }}
   >
-    <Card className={cn("bg-card/80 backdrop-blur-sm pixel-border-interactive", className)} {...props}>
+    <Card className={cn("bg-card/95 pixel-border-interactive", className)} {...props}>
       {children}
     </Card>
   </motion.div>

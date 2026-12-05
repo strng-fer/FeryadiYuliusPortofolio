@@ -19,7 +19,7 @@ export function Header() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -71,7 +71,7 @@ export function Header() {
 
   return (
     <motion.header 
-      className={cn("sticky top-0 z-50 transition-all duration-300", scrolled ? "bg-background/80 backdrop-blur-sm border-b border-border" : "bg-transparent")}
+      className={cn("sticky top-0 z-50 transition-colors duration-300", scrolled ? "bg-background border-b border-border" : "bg-transparent")}
       initial="hidden"
       animate="visible"
       variants={headerVariants}

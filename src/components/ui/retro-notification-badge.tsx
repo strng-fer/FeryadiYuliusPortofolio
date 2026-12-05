@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface RetroNotificationBadgeProps {
@@ -50,30 +49,9 @@ export function RetroNotificationBadge({
   };
 
   return (
-    <motion.div
-      initial={{ scale: 0, rotate: -180 }}
-      animate={{ 
-        scale: 1, 
-        rotate: 0,
-        y: [0, -6, 0], // Maximum floating movement
-        x: [0, 2, -2, 0], // Increased horizontal wobble
-      }}
-      transition={{
-        scale: { type: "spring", stiffness: 500, damping: 15 },
-        rotate: { type: "spring", stiffness: 300, damping: 20 },
-        y: { 
-          repeat: Infinity, 
-          duration: 1.5, // Faster floating
-          ease: "easeInOut" 
-        },
-        x: {
-          repeat: Infinity,
-          duration: 3,
-          ease: "easeInOut"
-        }
-      }}
+    <div
       className={cn(
-        "absolute -top-3 -right-3 z-30", // Maximum protrusion
+        "absolute -top-3 -right-3 z-30 anim-badge-float",
         "flex items-center justify-center",
         // Pixel art styling with 8-bit colors
         "bg-red-500",
@@ -103,20 +81,9 @@ export function RetroNotificationBadge({
         border: '2px solid #ffffff'
       }}
     >
-      <motion.div
-        animate={{ 
-          rotate: [0, 2, -2, 0],
-          scale: [1, 1.05, 1],
-          opacity: [1, 0.9, 1] // Subtle blink effect
-        }}
-        transition={{
-          rotate: { repeat: Infinity, duration: 1.5 },
-          scale: { repeat: Infinity, duration: 2 },
-          opacity: { repeat: Infinity, duration: 1, ease: "easeInOut" }
-        }}
-      >
+      <div className="anim-badge-wobble">
         <PixelExclamationMark size={size} />
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

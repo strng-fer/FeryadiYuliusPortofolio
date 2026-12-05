@@ -112,145 +112,37 @@ export const FloatingRobotButton: React.FC<FloatingRobotButtonProps> = ({ classN
                 {/* 8-Bit Decorative Header - Smaller */}
                 <div className="flex justify-center mb-1.5">
                   <div className="grid grid-cols-5 gap-0.5">
-                    <motion.div
-                      animate={{
-                        scale: [1, 1.3, 1],
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                      className="w-1.5 h-1.5 bg-red-600 pixel-border"
-                    />
+                    <div className="w-1.5 h-1.5 bg-red-600 pixel-border anim-pulse" />
                     <div className="w-1.5 h-1.5 bg-blue-600 pixel-border"></div>
-                    <motion.div
-                      animate={{
-                        scale: [1, 1.3, 1],
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 0.3
-                      }}
-                      className="w-1.5 h-1.5 bg-red-600 pixel-border"
-                    />
+                    <div className="w-1.5 h-1.5 bg-red-600 pixel-border anim-pulse" style={{ animationDelay: '0.3s' }} />
                     <div className="w-1.5 h-1.5 bg-blue-600 pixel-border"></div>
-                    <motion.div
-                      animate={{
-                        scale: [1, 1.3, 1],
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 0.6
-                      }}
-                      className="w-1.5 h-1.5 bg-red-600 pixel-border"
-                    />
+                    <div className="w-1.5 h-1.5 bg-red-600 pixel-border anim-pulse" style={{ animationDelay: '0.6s' }} />
                   </div>
                 </div>
 
                 {/* Retro Text Lines - Thinner */}
                 <div className="space-y-0.5">
-                  <motion.div
-                    animate={{
-                      opacity: [0.6, 1, 0.6],
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                    className="h-1 bg-red-700 pixel-border"
-                    style={{ width: '85%' }}
-                  />
-                  <motion.div
-                    animate={{
-                      opacity: [0.6, 1, 0.6],
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                      delay: 0.4
-                    }}
-                    className="h-1 bg-blue-700 pixel-border ml-auto"
-                    style={{ width: '75%' }}
-                  />
-                  <motion.div
-                    animate={{
-                      opacity: [0.6, 1, 0.6],
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                      delay: 0.8
-                    }}
-                    className="h-1 bg-red-700 pixel-border"
-                    style={{ width: '90%' }}
-                  />
+                  <div className="h-1 bg-red-700 pixel-border anim-fade" style={{ width: '85%' }} />
+                  <div className="h-1 bg-blue-700 pixel-border ml-auto anim-fade" style={{ width: '75%', animationDelay: '0.4s' }} />
+                  <div className="h-1 bg-red-700 pixel-border anim-fade" style={{ width: '90%', animationDelay: '0.8s' }} />
                 </div>
 
                 {/* Retro Seal - Smaller */}
                 <div className="flex justify-center mt-2">
-                  <motion.div
-                    animate={{
-                      rotate: [0, 10, -10, 0],
-                    }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                    className="relative"
-                  >
+                  <div className="relative anim-seal">
                     <div className="w-4 h-4 bg-gradient-to-br from-red-500 to-red-700 pixel-border flex items-center justify-center">
                       <div className="w-1.5 h-1.5 bg-yellow-300 pixel-border"></div>
                     </div>
                     {/* Retro sparkles around seal */}
-                    <motion.div
-                      animate={{
-                        scale: [0, 1, 0],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                      }}
-                      className="absolute -top-0.5 -left-0.5 w-0.5 h-0.5 bg-yellow-400 pixel-border"
-                    />
-                    <motion.div
-                      animate={{
-                        scale: [0, 1, 0],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 1
-                      }}
-                      className="absolute -top-0.5 -right-0.5 w-0.5 h-0.5 bg-yellow-400 pixel-border"
-                    />
-                  </motion.div>
+                    <div className="absolute -top-0.5 -left-0.5 w-0.5 h-0.5 bg-yellow-400 pixel-border anim-twinkle" />
+                    <div className="absolute -top-0.5 -right-0.5 w-0.5 h-0.5 bg-yellow-400 pixel-border anim-twinkle" style={{ animationDelay: '1s' }} />
+                  </div>
                 </div>
               </div>
 
               {/* Retro Scroll Bottom - Smaller */}
               <div className="flex justify-center mt-1.5">
-                <motion.div
-                  animate={{
-                    scaleX: [1, 1.1, 1],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                  className="w-8 h-2 bg-gradient-to-r from-red-600 via-red-700 to-red-600 pixel-border"
-                />
+                <div className="w-8 h-2 bg-gradient-to-r from-red-600 via-red-700 to-red-600 pixel-border anim-bar" />
               </div>
 
               {/* Retro Download Badge - Smaller */}
@@ -260,18 +152,7 @@ export const FloatingRobotButton: React.FC<FloatingRobotButtonProps> = ({ classN
             </div>
 
             {/* Floating Animation - Subtle for Compact Size */}
-            <motion.div
-              animate={{
-                y: [0, -5, 0],
-                rotate: [0, 1.5, -1.5, 0],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-              className="absolute inset-0 bg-yellow-300/30"
-            />
+            <div className="absolute inset-0 bg-yellow-300/30 anim-float pointer-events-none" />
           </motion.div>
         </motion.div>
       )}
