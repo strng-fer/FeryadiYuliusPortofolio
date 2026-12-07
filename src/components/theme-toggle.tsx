@@ -2,24 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
 
 interface ThemeToggleProps {
   className?: string;
   showLabel?: boolean;
 }
 
-export function ThemeToggle({ className = "", showLabel = false }: ThemeToggleProps) {
-  const [isDark, setIsDark] = useState<boolean>(false);
+export function ThemeToggle({ className = "", showLabel = true }: ThemeToggleProps) {
+  const [isDark, setIsDark] = useState<boolean>(true);
   const [mounted, setMounted] = useState<boolean>(false);
 
   useEffect(() => {
     setMounted(true);
-    const isCurrentlyDark = document.documentElement.classList.contains("dark");
-    setIsDark(isCurrentlyDark);
+    setIsDark(document.documentElement.classList.contains("dark"));
 
-    // Watch for class changes on documentElement
     const observer = new MutationObserver(() => {
       setIsDark(document.documentElement.classList.contains("dark"));
     });
@@ -33,10 +29,10 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
   }, []);
 
   const toggleTheme = () => {
-    const nextTheme = !isDark;
-    setIsDark(nextTheme);
+    const nextDark = !isDark;
+    setIsDark(nextDark);
 
-    if (nextTheme) {
+    if (nextDark) {
       document.documentElement.classList.add("dark");
       try {
         localStorage.setItem("theme", "dark");
@@ -51,47 +47,33 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
 
   if (!mounted) {
     return (
-      <Button
-        variant="ghost"
-        size={showLabel ? "default" : "icon"}
-        className={`relative ${className}`}
-        aria-label="Toggle theme"
+      <button
+        type="button"
+        disabled
+        aria-label="Toggle realm theme"
+        className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center justify-center gap-1.5 rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] opacity-80 ${className}`}
       >
-        <span className="h-5 w-5 opacity-0" />
-      </Button>
+        <Sun className="h-3.5 w-3.5 text-[var(--rpg-gold)]" aria-hidden="true" />
+        {showLabel && <span>Parchment</span>}
+      </button>
     );
   }
 
   return (
-    <Button
-      variant="ghost"
-      size={showLabel ? "default" : "icon"}
+    <button
+      type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className={`relative font-headline hover:bg-accent/15 transition-all pixel-border-interactive ${className}`}
+      aria-pressed={isDark}
+      aria-label={isDark ? "Switch to Parchment Light Theme" : "Switch to Midnight Dark Fantasy Theme"}
+      title={isDark ? "Switch to Parchment Light Theme" : "Switch to Midnight Dark Fantasy Theme"}
+      className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center justify-center gap-1.5 rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] transition-colors hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2 ${className}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={isDark ? "moon-to-sun" : "sun-to-moon"}
-          initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
-          animate={{ rotate: 0, scale: 1, opacity: 1 }}
-          exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          className="flex items-center gap-2"
-        >
-          {isDark ? (
-            <Sun className="h-5 w-5 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
-          ) : (
-            <Moon className="h-5 w-5 text-primary" />
-          )}
-          {showLabel && (
-            <span className="text-sm font-medium">
-              {isDark ? "Light Mode" : "Dark Mode"}
-            </span>
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </Button>
+      {isDark ? (
+        <Sun className="h-3.5 w-3.5 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
+      ) : (
+        <Moon className="h-3.5 w-3.5 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
+      )}
+      {showLabel && <span>{isDark ? "Parchment" : "Midnight"}</span>}
+    </button>
   );
 }

@@ -17,11 +17,26 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['"Space Grotesk"', 'sans-serif'],
-        code: ['monospace'],
+        body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        headline: ['"Cinzel"', 'Georgia', 'serif'],
+        display: ['"Cinzel"', 'Georgia', 'serif'],
+        micro: ['"Silkscreen"', 'monospace'],
+        code: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
+        rpg: {
+          bg: 'var(--rpg-bg)',
+          surface: 'var(--rpg-surface)',
+          inset: 'var(--rpg-inset)',
+          border: 'var(--rpg-border)',
+          gold: 'var(--rpg-gold)',
+          goldFill: 'var(--rpg-gold-fill)',
+          goldBorder: 'var(--rpg-gold-border)',
+          ink: 'var(--rpg-ink)',
+          inkSoft: 'var(--rpg-ink-soft)',
+          lavender: 'var(--rpg-lavender)',
+          emerald: 'var(--rpg-emerald)',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

@@ -1,57 +1,57 @@
 "use client";
 
-import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
 import { cn } from "@/lib/utils";
-import { textVariants } from './animated-section';
 
 type SectionProps = {
   id: string;
+  eyebrow?: string;
   title: string;
   description?: string;
-  children: React.ReactNode;
+  meta?: ReactNode;
+  children: ReactNode;
   className?: string;
 };
 
-export function SectionWrapper({ id, title, description, children, className }: SectionProps) {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1,
-      }
-    }
-  };
-
+export function SectionWrapper({
+  id,
+  eyebrow,
+  title,
+  description,
+  meta,
+  children,
+  className,
+}: SectionProps) {
   return (
-    <motion.section 
-      id={id} 
-      className={cn("py-20 md:py-28", className)}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
-      variants={containerVariants}
+    <section
+      id={id}
+      className={cn("scroll-mt-24 py-12 md:py-16", className)}
     >
-      <motion.div className="mb-10 max-w-3xl" variants={textVariants}>
-        <motion.h2 
-          className="font-headline text-4xl font-bold tracking-tight text-primary md:text-6xl"
-          variants={textVariants}
-        >
-          {title}
-        </motion.h2>
+      <div className="mb-7 space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1.5">
+            {eyebrow && (
+              <p className="font-micro text-[10px] sm:text-[11px] uppercase tracking-widest text-[var(--rpg-gold)]">
+                {eyebrow}
+              </p>
+            )}
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide text-[var(--rpg-ink)]">
+              {title}
+            </h2>
+          </div>
+          {meta && <div className="shrink-0">{meta}</div>}
+        </div>
+
         {description && (
-          <motion.p 
-            className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
-            variants={textVariants}
-          >
+          <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--rpg-ink-soft)]">
             {description}
-          </motion.p>
+          </p>
         )}
-      </motion.div>
-      <motion.div variants={containerVariants}>
-        {children}
-      </motion.div>
-    </motion.section>
+
+        <div className="rpg-divider" aria-hidden="true" />
+      </div>
+
+      <div>{children}</div>
+    </section>
   );
 }

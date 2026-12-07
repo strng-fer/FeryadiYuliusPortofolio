@@ -4,17 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+          "border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)] font-semibold",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink)]",
+        outline:
+          "border-[var(--rpg-border)] bg-[var(--rpg-surface)] text-[var(--rpg-ink-soft)]",
+        lavender:
+          "border-[var(--rpg-lavender)]/40 bg-[var(--rpg-lavender-bg)] text-[var(--rpg-lavender)] font-semibold",
+        emerald:
+          "border-[var(--rpg-emerald)]/40 bg-[var(--rpg-emerald-bg)] text-[var(--rpg-emerald)] font-semibold",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground",
+          "border-[#9c212c] bg-[#9c212c] text-[#f2eadb] font-semibold",
       },
     },
     defaultVariants: {
