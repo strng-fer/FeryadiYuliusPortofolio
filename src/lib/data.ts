@@ -200,9 +200,9 @@ export const PROJECT_CATEGORIES: ProjectCategoryInfo[] = [
     {
         id: 'data-analytics',
         label: 'Data Analytics & BI',
-        badge: 'Power BI · Tableau · Excel · Stats',
-        tagline: 'Power BI · Tableau · Excel · Operations Research',
-        description: 'Executive KPI dashboards, quantitative queuing models, statistical inference & data storytelling.'
+        badge: 'SQL · Power BI · Tableau · Stats',
+        tagline: 'SQL · Power BI · Operations Research · Analytics',
+        description: 'SQL KPI systems, executive dashboards, quantitative queuing models, statistical inference, and data storytelling.'
     }
 ];
 
@@ -233,6 +233,28 @@ export const PROJECTS_DATA: {
     title: "Selected Work",
     description: "Research and applied projects across computer vision, deep learning, NLP, business intelligence, and operations research.",
     projects: [
+        {
+            title: "Supply Chain Intelligence Copilot",
+            category: "data-analytics",
+            description: "Supply chain operations dashboard and SQL-backed copilot built for a fictional Indonesian FMCG distributor (Nusantara Distribusi Pangan, 100% synthetic demo data across 7 warehouses, 20 SKUs, 10 suppliers, and 300 shipments). Seven PostgreSQL analytics views define OTIF, fill rate, delay rate, supplier OTD and in-full, 7-day stockout risk, and inventory value once, so the dashboards, weekly PDF/Markdown/CSV reports, and LangGraph copilot report identical numbers. Copilot responses separate code-computed facts, cited SOP sections, labeled hypotheses, and data limitations, while every recommendation stays inside a four-role human approval workflow with an audit trail.",
+            image: "/images/supply-chain-intelligence-copilot.webp",
+            dataAiHint: "supply chain analytics dashboard and sql copilot",
+            skills: ["PostgreSQL", "SQL Analytics", "Python", "FastAPI", "LangGraph", "Next.js", "pgvector", "RAG", "Text-to-SQL", "TypeScript", "Docker", "pytest", "Playwright"],
+            keyFeatures: [
+                "Single source of KPI truth: 7 PostgreSQL analytics views compute OTIF, fill rate, delay rate, supplier OTD and in-full, stock cover, 7-day projected stock, and inventory value for every dashboard screen, report, and copilot query",
+                "Exception-first operations console: 8 app workspaces (Overview, Inventory, Logistics, Procurement, AI Copilot, Reports, Approvals, and Admin/Audit) with persistent URL filters, KPI drilldowns, and Recharts trend visualizations",
+                "Guarded Text-to-SQL and hybrid RAG: sqlglot AST validation on a read-only PostgreSQL role limited to 7 views, paired with pgvector HNSW (bge-m3 1024-d) and PostgreSQL full-text search via reciprocal-rank fusion over 5 operational SOPs",
+                "Bounded LangGraph copilot with citation checks: deterministic keyword routing, hard caps of 10 steps and 6 tool calls, prompt-injection defense on retrieved SOP text, invalid-citation removal, causal-claim rewriting, and abstention when evidence is missing",
+                "Multi-provider LLM runtime and chat archive: local CPU Ollama (qwen2.5:3b) with data-only fallback when offline, account session history with executive summaries, and Manager/Admin settings for OpenAI, Anthropic, DeepSeek, or OpenAI-compatible APIs",
+                "Weekly reports and four-role human approvals: one-click weekly reports exported to PDF (ReportLab), Markdown, or CSV, plus Viewer, Analyst, Manager, and Admin RBAC moving recommendation drafts through audited approval states with no external write-backs",
+                "Verified with automated tests on tuned synthetic data: backend pytest suite (463 passing baseline tests plus PDF, LLM settings, and session coverage), Vitest unit tests, and Playwright E2E specs over a reproducible synthetic dataset (~86.6% OTIF, ~96.7% fill rate, 13 of 140 SKU-locations at 7-day stockout risk)"
+            ],
+            techStack: ["Next.js 16 & React 19", "TypeScript", "Tailwind CSS 4", "Recharts 3", "Python 3.12 & FastAPI", "PostgreSQL 16 & pgvector", "SQLAlchemy 2 & sqlglot", "LangGraph", "Ollama (qwen2.5:3b & bge-m3)", "ReportLab PDF", "Docker Compose", "pytest, Vitest & Playwright"],
+            focus: ["Supply Chain Analytics", "Business Intelligence & KPI Views", "Guarded Text-to-SQL", "Hybrid RAG & SOP Citations", "Human-in-the-Loop AI", "Full-Stack Data Products"],
+            year: "2026",
+            collaborators: ["Feryadi Yulius"],
+            link: "https://github.com/strng-fer/supply-chain-intelligence-copilot"
+        },
         {
             title: "MPL ID Season 18: Scraper, Dataset & Power BI Dashboard",
             category: "data-analytics",
