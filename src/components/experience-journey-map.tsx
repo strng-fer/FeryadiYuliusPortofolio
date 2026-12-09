@@ -270,7 +270,7 @@ export function ExperienceJourneyMap() {
       {/* Top Campaign Filter Bar */}
       <div className="rpg-window flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
             <Compass className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -305,7 +305,7 @@ export function ExperienceJourneyMap() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(tab.id as 'all' | 'ai' | 'teaching')}
-                className={`min-h-[44px] sm:min-h-[34px] rounded-[4px] border px-3 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                   isActive
                     ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
                     : 'border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
@@ -346,7 +346,7 @@ export function ExperienceJourneyMap() {
           type="button"
           onClick={() => scrollMap('left')}
           aria-label="Pan world map left"
-          className="absolute left-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
+          className="absolute left-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -355,7 +355,7 @@ export function ExperienceJourneyMap() {
           type="button"
           onClick={() => scrollMap('right')}
           aria-label="Pan world map right"
-          className="absolute right-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
+          className="absolute right-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -387,7 +387,7 @@ export function ExperienceJourneyMap() {
                     setSelectedMilestoneId(milestone.id);
                     scrollToNode(milestone.id);
                   }}
-                  className={`relative z-10 flex w-40 shrink-0 flex-col items-center justify-between rounded-[6px] p-3 text-center transition-all ${offsetClass} ${
+                  className={`relative z-10 flex w-40 shrink-0 flex-col items-center justify-between rounded-xl p-3 text-center transition-all ${offsetClass} ${
                     isSelected
                       ? 'rpg-window-gilded -translate-y-1 bg-[var(--rpg-inset)]'
                       : 'rpg-window bg-[var(--rpg-surface)] hover:border-[var(--rpg-gold-border)]'
@@ -398,7 +398,7 @@ export function ExperienceJourneyMap() {
                       LVL 0{milestone.stageNumber}
                     </span>
                     {isCurrent ? (
-                      <span className="rounded-[2px] bg-[var(--rpg-emerald)] px-1.5 py-0.5 font-micro text-[8px] font-bold uppercase leading-none text-[var(--rpg-emerald-ink)]">
+                      <span className="rounded bg-[var(--rpg-emerald)] px-1.5 py-0.5 font-micro text-[8px] font-bold uppercase leading-none text-[var(--rpg-emerald-ink)]">
                         ACTIVE
                       </span>
                     ) : (
@@ -416,7 +416,7 @@ export function ExperienceJourneyMap() {
                         alt={`${milestone.company} emblem`}
                         className="object-contain"
                       />
-                      <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#1a2238]">
+                      <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#241a33]">
                         {milestone.company.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
@@ -447,21 +447,21 @@ export function ExperienceJourneyMap() {
           {/* Header Spread */}
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[6px] border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1.5">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1.5">
                 <Avatar className="h-11 w-11 bg-[#ffffff]">
                   <AvatarImage
                     src={selectedMilestone.logo}
                     alt={`${selectedMilestone.company} emblem`}
                     className="object-contain"
                   />
-                  <AvatarFallback className="bg-[#ffffff] font-bold text-base text-[#1a2238]">
+                  <AvatarFallback className="bg-[#ffffff] font-bold text-base text-[#241a33]">
                     {selectedMilestone.company.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
               </div>
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-[3px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2 py-0.5 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
+                  <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2 py-0.5 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
                     STAGE 0{selectedMilestone.stageNumber}
                   </span>
                   <Badge variant={selectedMilestone.track === 'ai' ? 'lavender' : 'emerald'}>

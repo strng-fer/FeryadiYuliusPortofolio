@@ -10,10 +10,10 @@ export function ThemeSync() {
         stored = localStorage.getItem("theme");
       } catch (e) {}
 
-      if (stored === "light") {
-        document.documentElement.classList.remove("dark");
-      } else {
+      if (stored === "dark") {
         document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
       }
     };
 

@@ -17,11 +17,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        headline: ['"Cinzel"', 'Georgia', 'serif'],
-        display: ['"Cinzel"', 'Georgia', 'serif'],
-        micro: ['"Silkscreen"', 'monospace'],
-        code: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        body: ['"Inter"', 'system-ui', 'sans-serif'],
+        headline: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', 'system-ui', 'sans-serif'],
+        serif: ['"Fraunces"', 'Georgia', 'serif'],
+        micro: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        code: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
         rpg: {

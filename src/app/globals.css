@@ -2,96 +2,136 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Token names keep the historical `--rpg-*` prefix so every component keeps working.
+  Mapping: gold = primary action / accent, lavender = violet hue, emerald = teal signal.
+*/
 @layer base {
   :root {
-    --rpg-bg: #f4ede0;
-    --rpg-surface: #fbf7ef;
-    --rpg-inset: #e9dfd0;
-    --rpg-border: #cbbda6;
-    --rpg-gold: #7d5a1a;
-    --rpg-gold-fill: #c89d4c;
-    --rpg-gold-border: #947032;
-    --rpg-gold-ink: #131b31;
-    --rpg-ink: #1a2238;
-    --rpg-ink-soft: #474e63;
-    --rpg-lavender: #5b4696;
-    --rpg-lavender-bg: rgba(91, 70, 150, 0.11);
-    --rpg-emerald: #186b4c;
-    --rpg-emerald-bg: rgba(24, 107, 76, 0.11);
-    --rpg-emerald-ink: #fbf7ef;
-    --rpg-focus: #947032;
-    --rpg-lantern: rgba(200, 157, 76, 0.14);
+    /* Paper (light, default) */
+    --rpg-bg: #f5f6f3;
+    --rpg-surface: #ffffff;
+    --rpg-inset: #f0f2ee;
+    --rpg-border: rgba(18, 20, 23, 0.1);
+    --rpg-border-hi: rgba(18, 20, 23, 0.18);
+    --rpg-gold: #4338ca;
+    --rpg-gold-fill: #121417;
+    --rpg-gold-border: rgba(18, 20, 23, 0.4);
+    --rpg-gold-ink: #ffffff;
+    --rpg-ink: #121417;
+    --rpg-ink-soft: #55585c;
+    --rpg-lavender: #6d28d9;
+    --rpg-lavender-bg: rgba(124, 58, 237, 0.08);
+    --rpg-emerald: #0f766e;
+    --rpg-emerald-bg: rgba(13, 148, 136, 0.09);
+    --rpg-emerald-ink: #ffffff;
+    --rpg-focus: #4f46e5;
+    --rpg-lantern: rgba(99, 102, 241, 0.07);
+    --brand: #6366f1;
+    --brand-soft: rgba(99, 102, 241, 0.1);
+    --grad-a: #2563eb;
+    --grad-b: #7c3aed;
+    --grad-c: #db2777;
+    --grad-d: #f97316;
+    --glow-rgb: 99, 102, 241;
+    --grid-line: rgba(18, 20, 23, 0.045);
+    --shadow-soft: 0 1px 2px rgba(24, 28, 34, 0.05), 0 8px 24px -16px rgba(24, 28, 34, 0.18);
 
-    --background: 39 48% 92%;
-    --foreground: 224 37% 16%;
-    --card: 40 60% 96%;
-    --card-foreground: 224 37% 16%;
-    --popover: 40 60% 96%;
-    --popover-foreground: 224 37% 16%;
-    --primary: 39 53% 54%;
-    --primary-foreground: 224 44% 13%;
-    --secondary: 36 39% 86%;
-    --secondary-foreground: 224 37% 16%;
-    --muted: 36 39% 86%;
-    --muted-foreground: 225 17% 33%;
-    --accent: 158 63% 26%;
-    --accent-foreground: 40 60% 96%;
-    --destructive: 354 57% 46%;
-    --destructive-foreground: 40 60% 96%;
-    --border: 37 26% 73%;
-    --input: 37 26% 73%;
-    --ring: 38 50% 39%;
-    --chart-1: 39 53% 54%;
-    --chart-2: 158 63% 26%;
-    --chart-3: 256 36% 43%;
-    --chart-4: 224 37% 28%;
-    --chart-5: 354 57% 46%;
-    --radius: 0.375rem;
+    --tone-blue: #3b82f6; --tone-blue-ink: #1d4ed8;
+    --tone-violet: #8b5cf6; --tone-violet-ink: #6d28d9;
+    --tone-coral: #fb7185; --tone-coral-ink: #be123c;
+    --tone-teal: #14b8a6; --tone-teal-ink: #0f766e;
+    --tone-amber: #f59e0b; --tone-amber-ink: #b45309;
+    --tone-pink: #ec4899; --tone-pink-ink: #be185d;
+    --tone-sky: #0ea5e9; --tone-sky-ink: #0369a1;
+    --background: 80 11% 96%;
+    --foreground: 216 12% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 12% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 12% 8%;
+    --primary: 216 12% 8%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 90 11% 94%;
+    --secondary-foreground: 216 12% 8%;
+    --muted: 90 11% 94%;
+    --muted-foreground: 214 4% 35%;
+    --accent: 90 11% 94%;
+    --accent-foreground: 216 12% 8%;
+    --destructive: 347 77% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 8% 89%;
+    --input: 216 8% 89%;
+    --ring: 243 75% 59%;
+    --chart-1: 243 75% 59%;
+    --chart-2: 175 84% 32%;
+    --chart-3: 262 83% 58%;
+    --chart-4: 199 89% 37%;
+    --chart-5: 347 77% 50%;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --rpg-bg: #0b1020;
-    --rpg-surface: #131b31;
-    --rpg-inset: #1a2440;
-    --rpg-border: #2b385c;
-    --rpg-gold: #d4ad63;
-    --rpg-gold-fill: #d4ad63;
-    --rpg-gold-border: #b89352;
-    --rpg-gold-ink: #0b1020;
-    --rpg-ink: #f2eadb;
-    --rpg-ink-soft: #c5bfb2;
-    --rpg-lavender: #b8a4e3;
-    --rpg-lavender-bg: rgba(184, 164, 227, 0.12);
-    --rpg-emerald: #56c596;
-    --rpg-emerald-bg: rgba(86, 197, 150, 0.12);
-    --rpg-emerald-ink: #0b1020;
-    --rpg-focus: #d4ad63;
-    --rpg-lantern: rgba(212, 173, 99, 0.14);
+    /* Ink (dark) */
+    --rpg-bg: #07080a;
+    --rpg-surface: #0c0f13;
+    --rpg-inset: #13171d;
+    --rpg-border: rgba(238, 241, 243, 0.09);
+    --rpg-border-hi: rgba(238, 241, 243, 0.16);
+    --rpg-gold: #a5b4fc;
+    --rpg-gold-fill: #eef1f3;
+    --rpg-gold-border: rgba(238, 241, 243, 0.38);
+    --rpg-gold-ink: #0a0b0d;
+    --rpg-ink: #eef1f3;
+    --rpg-ink-soft: #a4a8ad;
+    --rpg-lavender: #c4b5fd;
+    --rpg-lavender-bg: rgba(167, 139, 250, 0.1);
+    --rpg-emerald: #5eead4;
+    --rpg-emerald-bg: rgba(94, 234, 212, 0.09);
+    --rpg-emerald-ink: #07080a;
+    --rpg-focus: #818cf8;
+    --rpg-lantern: rgba(129, 140, 248, 0.08);
+    --brand: #818cf8;
+    --brand-soft: rgba(129, 140, 248, 0.12);
+    --grad-a: #60a5fa;
+    --grad-b: #a78bfa;
+    --grad-c: #f472b6;
+    --grad-d: #fb923c;
+    --glow-rgb: 129, 140, 248;
+    --grid-line: rgba(238, 241, 243, 0.035);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -18px rgba(0, 0, 0, 0.9);
 
-    --background: 226 49% 8%;
-    --foreground: 39 46% 90%;
-    --card: 224 44% 13%;
-    --card-foreground: 39 46% 90%;
-    --popover: 224 44% 13%;
-    --popover-foreground: 39 46% 90%;
-    --primary: 39 56% 61%;
-    --primary-foreground: 226 49% 8%;
-    --secondary: 224 42% 18%;
-    --secondary-foreground: 39 46% 90%;
-    --muted: 224 42% 18%;
-    --muted-foreground: 41 14% 73%;
-    --accent: 155 49% 56%;
-    --accent-foreground: 226 49% 8%;
-    --destructive: 354 57% 46%;
-    --destructive-foreground: 39 46% 90%;
-    --border: 224 36% 26%;
-    --input: 224 36% 26%;
-    --ring: 39 56% 61%;
-    --chart-1: 39 56% 61%;
-    --chart-2: 155 49% 56%;
-    --chart-3: 259 53% 77%;
-    --chart-4: 224 42% 45%;
-    --chart-5: 354 57% 56%;
+    --tone-blue: #60a5fa; --tone-blue-ink: #93c5fd;
+    --tone-violet: #a78bfa; --tone-violet-ink: #c4b5fd;
+    --tone-coral: #fb7185; --tone-coral-ink: #fda4af;
+    --tone-teal: #2dd4bf; --tone-teal-ink: #5eead4;
+    --tone-amber: #fbbf24; --tone-amber-ink: #fcd34d;
+    --tone-pink: #f472b6; --tone-pink-ink: #f9a8d4;
+    --tone-sky: #38bdf8; --tone-sky-ink: #7dd3fc;
+    --background: 220 18% 3%;
+    --foreground: 200 13% 94%;
+    --card: 214 23% 6%;
+    --card-foreground: 200 13% 94%;
+    --popover: 214 23% 6%;
+    --popover-foreground: 200 13% 94%;
+    --primary: 200 13% 94%;
+    --primary-foreground: 220 13% 4%;
+    --secondary: 214 19% 9%;
+    --secondary-foreground: 200 13% 94%;
+    --muted: 214 19% 9%;
+    --muted-foreground: 213 4% 66%;
+    --accent: 214 19% 9%;
+    --accent-foreground: 200 13% 94%;
+    --destructive: 351 95% 71%;
+    --destructive-foreground: 220 13% 4%;
+    --border: 214 12% 15%;
+    --input: 214 12% 15%;
+    --ring: 234 89% 74%;
+    --chart-1: 234 89% 74%;
+    --chart-2: 170 76% 64%;
+    --chart-3: 255 92% 76%;
+    --chart-4: 188 86% 53%;
+    --chart-5: 351 95% 71%;
   }
 
   * {
@@ -103,10 +143,11 @@
   }
 
   body {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     background-color: var(--rpg-bg);
     color: var(--rpg-ink);
     overflow-x: clip;
+    font-feature-settings: "cv11", "ss01";
   }
 
   a:focus-visible,
@@ -121,53 +162,35 @@
 }
 
 @layer utilities {
-  /* Refined 16-bit RPG window dialogue frame with crisp gilded corner rivets */
+  /* Plain white panel with a hairline border */
   .rpg-window {
     background-color: var(--rpg-surface);
     color: var(--rpg-ink);
     border: 1px solid var(--rpg-border);
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px rgba(212, 173, 99, 0.12);
-    background-image:
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border));
-    background-size: 3px 3px;
-    background-position: top 4px left 4px, top 4px right 4px, bottom 4px left 4px, bottom 4px right 4px;
-    background-repeat: no-repeat;
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
   }
 
+  /* Emphasised panel: slightly stronger border, same surface */
   .rpg-window-gilded {
     background-color: var(--rpg-surface);
     color: var(--rpg-ink);
-    border: 1px solid var(--rpg-gold-border);
-    border-radius: 6px;
-    box-shadow:
-      inset 0 0 0 1px rgba(212, 173, 99, 0.22),
-      0 8px 24px -12px rgba(5, 8, 18, 0.55);
-    background-image:
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border)),
-      linear-gradient(var(--rpg-gold-border), var(--rpg-gold-border));
-    background-size: 4px 4px;
-    background-position: top 5px left 5px, top 5px right 5px, bottom 5px left 5px, bottom 5px right 5px;
-    background-repeat: no-repeat;
+    border: 1px solid var(--rpg-border-hi);
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
   }
 
   .rpg-slot {
     background-color: var(--rpg-inset);
     color: var(--rpg-ink);
     border: 1px solid var(--rpg-border);
-    border-radius: 4px;
-    box-shadow: inset 0 1px 2px rgba(5, 8, 18, 0.18);
+    border-radius: 8px;
   }
 
-  /* Pointer-reactive gilded lantern sheen overlay on interactive cards */
+  /* Pointer-following warm tint on interactive cards */
   .rpg-card-sheen {
     position: relative;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .rpg-card-sheen::after {
@@ -179,17 +202,20 @@
     opacity: 0;
     transition: opacity 0.2s ease;
     background: radial-gradient(
-      300px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(212, 173, 99, 0.18),
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      var(--rpg-lantern),
       transparent 70%
     );
   }
 
-  .rpg-card-sheen:hover::after {
-    opacity: 0.95;
+  .rpg-card-sheen:hover {
+    border-color: var(--rpg-border-hi);
   }
 
-  /* Pixel-crisp rendering strictly for authentic pixel-art illustrations */
+  .rpg-card-sheen:hover::after {
+    opacity: 1;
+  }
+
   .rpg-pixel-art {
     image-rendering: pixelated;
   }
@@ -197,19 +223,97 @@
   .rpg-divider {
     height: 1px;
     width: 100%;
-    background: linear-gradient(
-      to right,
-      var(--rpg-gold-border),
-      var(--rpg-border) 55%,
-      transparent
-    );
+    background: var(--rpg-border);
   }
 
   .rpg-title-shadow {
-    text-shadow: 0 2px 10px rgba(6, 9, 20, 0.85);
+    text-shadow: none;
+  }
+
+  /* Italic serif accent word. Sections can override --ga/--gb with their own tone. */
+  .text-accent-serif {
+    font-family: "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    background: linear-gradient(
+      100deg,
+      var(--ga, var(--grad-a)),
+      var(--gb, var(--grad-b)) 40%,
+      var(--gc, var(--grad-c)) 75%,
+      var(--gd, var(--grad-d))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.08em;
+  }
+
+  /* Per-section color tones: --tone (fills, dots) and --tone-ink (text) */
+  .tone-blue { --tone: var(--tone-blue); --tone-ink: var(--tone-blue-ink); --ga: var(--tone-blue); --gb: var(--tone-sky); --gc: var(--tone-teal); --gd: var(--tone-teal); }
+  .tone-violet { --tone: var(--tone-violet); --tone-ink: var(--tone-violet-ink); --ga: var(--tone-violet); --gb: var(--tone-pink); --gc: var(--tone-pink); --gd: var(--tone-coral); }
+  .tone-coral { --tone: var(--tone-coral); --tone-ink: var(--tone-coral-ink); --ga: var(--tone-coral); --gb: var(--tone-amber); --gc: var(--tone-amber); --gd: var(--tone-amber); }
+  .tone-teal { --tone: var(--tone-teal); --tone-ink: var(--tone-teal-ink); --ga: var(--tone-teal); --gb: var(--tone-sky); --gc: var(--tone-blue); --gd: var(--tone-blue); }
+  .tone-amber { --tone: var(--tone-amber); --tone-ink: var(--tone-amber-ink); --ga: var(--tone-amber); --gb: var(--tone-coral); --gc: var(--tone-pink); --gd: var(--tone-pink); }
+  .tone-pink { --tone: var(--tone-pink); --tone-ink: var(--tone-pink-ink); --ga: var(--tone-pink); --gb: var(--tone-violet); --gc: var(--tone-blue); --gd: var(--tone-blue); }
+  .tone-sky { --tone: var(--tone-sky); --tone-ink: var(--tone-sky-ink); --ga: var(--tone-sky); --gb: var(--tone-violet); --gc: var(--tone-pink); --gd: var(--tone-pink); }
+
+  .tone-chip {
+    color: var(--tone-ink);
+    background-color: color-mix(in srgb, var(--tone) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  }
+
+  .tone-dot {
+    background-color: var(--tone);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+
+  .tone-card {
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 60%),
+      var(--rpg-surface);
+    border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--rpg-border));
+  }
+
+  /* Faint grid that fades out toward the bottom, used behind the hero */
+  .bg-hero-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+  }
+
+  /* Multi-hue aurora behind the showcase window */
+  .hero-aurora {
+    background:
+      radial-gradient(38% 60% at 18% 55%, color-mix(in srgb, var(--tone-sky) 55%, transparent), transparent 70%),
+      radial-gradient(34% 55% at 40% 35%, color-mix(in srgb, var(--tone-violet) 50%, transparent), transparent 70%),
+      radial-gradient(34% 55% at 62% 40%, color-mix(in srgb, var(--tone-pink) 45%, transparent), transparent 70%),
+      radial-gradient(36% 60% at 84% 58%, color-mix(in srgb, var(--tone-amber) 50%, transparent), transparent 70%);
+    filter: blur(48px);
+    opacity: 0.55;
+  }
+
+  .dark .hero-aurora {
+    opacity: 0.35;
+  }
+
+  /* 1px multi-hue border around the showcase window */
+  .gradient-frame {
+    padding: 1px;
+    border-radius: 18px;
+    background: linear-gradient(
+      120deg,
+      var(--tone-sky),
+      var(--tone-violet) 30%,
+      var(--tone-pink) 60%,
+      var(--tone-amber)
+    );
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -21,7 +21,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#050814]/82 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-[#07050f]/82 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -46,7 +46,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-3.5 top-3.5 z-30 flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink)] transition-colors hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2 disabled:pointer-events-none"
+        className="absolute right-3.5 top-3.5 z-30 flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink)] transition-colors hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2 disabled:pointer-events-none"
       >
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>

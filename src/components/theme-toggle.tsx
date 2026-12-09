@@ -8,8 +8,8 @@ interface ThemeToggleProps {
   showLabel?: boolean;
 }
 
-export function ThemeToggle({ className = "", showLabel = true }: ThemeToggleProps) {
-  const [isDark, setIsDark] = useState<boolean>(true);
+export function ThemeToggle({ className = "", showLabel = false }: ThemeToggleProps) {
+  const [isDark, setIsDark] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
 
   useEffect(() => {
@@ -50,11 +50,11 @@ export function ThemeToggle({ className = "", showLabel = true }: ThemeTogglePro
       <button
         type="button"
         disabled
-        aria-label="Toggle realm theme"
-        className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center justify-center gap-1.5 rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] opacity-80 ${className}`}
+        aria-label="Toggle color theme"
+        className={`inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] opacity-80 ${className}`}
       >
-        <Sun className="h-3.5 w-3.5 text-[var(--rpg-gold)]" aria-hidden="true" />
-        {showLabel && <span>Parchment</span>}
+        <Moon className="h-4 w-4" aria-hidden="true" />
+        {showLabel && <span>Dark</span>}
       </button>
     );
   }
@@ -64,16 +64,16 @@ export function ThemeToggle({ className = "", showLabel = true }: ThemeTogglePro
       type="button"
       onClick={toggleTheme}
       aria-pressed={isDark}
-      aria-label={isDark ? "Switch to Parchment Light Theme" : "Switch to Midnight Dark Fantasy Theme"}
-      title={isDark ? "Switch to Parchment Light Theme" : "Switch to Midnight Dark Fantasy Theme"}
-      className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center justify-center gap-1.5 rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] transition-colors hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2 ${className}`}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      className={`inline-flex min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] px-2.5 text-xs font-medium text-[var(--rpg-ink)] transition-colors hover:border-[var(--rpg-border-hi)] hover:bg-[var(--rpg-inset)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rpg-focus)] focus-visible:outline-offset-2 ${className}`}
     >
       {isDark ? (
-        <Sun className="h-3.5 w-3.5 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
+        <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
       ) : (
-        <Moon className="h-3.5 w-3.5 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
+        <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
       )}
-      {showLabel && <span>{isDark ? "Parchment" : "Midnight"}</span>}
+      {showLabel && <span>{isDark ? "Light" : "Dark"}</span>}
     </button>
   );
 }

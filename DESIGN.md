@@ -1,48 +1,41 @@
-# Portfolio Design System: 16-Bit Pixel Fantasy RPG
+# Portfolio Design System: Paper & Ink, multi-hue
 
-Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 1
 
-## 1. Visual Theme & Atmosphere
+Direction: inspired by the layout language of https://archify.si/ (clean editorial product page), then varied: multi-hue palette, aurora glow instead of a single arc, gradient-framed showcase, colored fact cards, per-section color tones. Brand assets and copy from that site are not reused.
 
-This portfolio adopts a modern **16-bit Pixel Fantasy RPG / Retro-Fantasy Adventure** visual language (inspired by modern HD-2D console RPG craftsmanship). Rather than outdated Web 1.0 boxes or noisy retro clutter, the interface pairs authentic pixel-art illustrations (`hero-background.webp`, `feryadi-yulius-avatar.webp`) with clean double-lined dialogue frames, generous spacing, crisp recruiter-readable typography, and responsive cursor-reactive lighting.
+Section tones cycle by index (`SectionWrapper`): 01 blue, 02 violet, 03 coral, 04 teal, 05 amber, 06 pink, 07 sky. Each tone sets `--tone` (fills, dots) and `--tone-ink` (text-safe), and recolors the serif accent word.
 
-- **Core Narrative Metaphor:** Projects are **Quests**, technical tools are **Character Attributes / Skill Trees**, work & teaching history is an **Explorable World Map**, academic papers & copyright are the **Arcane Grimoire**, and verified credentials are **Guild Seals**.
-- **Interactive Atmosphere:** Moving the cursor across the realm illuminates a warm muted-gold lantern gradient (`--cursor-x`, `--cursor-y`), gently shifts a deterministic pixel-starfield parallax layer, leaves subtle fading pixel rune sparks on a lightweight `<canvas>`, and casts a soft gilded sheen across hovered Quest & Manuscript frames. An explicit `FX ON / FX OFF` HUD button lets visitors toggle cursor effects at any time, and `prefers-reduced-motion: reduce` disables motion cleanly.
+## 1. Look
 
-## 2. Verified WCAG AA Color Palette
+- Light "paper" page by default, with a dark "ink" theme on the toggle.
+- Centered hero: version-style pill ("Now · AI Engineer at Great Giant Foods"), two-line bold headline with one italic serif accent word in a warm gradient, a mono email box with Copy, a black primary button, an outline secondary button, and a "Works with" tool row.
+- A framed browser-style window sits on a warm orange horizon arc and shows the first four projects as tabs.
+- A fact strip of real counts sits under the hero.
+- Section headers: mono number + label (`01 About`), large tight title on the left, short description on the right.
+- Panels are white with hairline borders and a very soft shadow.
 
-### Dark Fantasy: Midnight Realm (Default)
-- **Canvas (`--rpg-bg`):** `#0b1020` (Midnight Navy; `#f2eadb` = 15.84:1 PASS)
-- **RPG Window Surface (`--rpg-surface`):** `#131b31` (Twilight Navy; `#f2eadb` = 14.30:1 PASS; `#c5bfb2` = 9.33:1 PASS)
-- **Recessed Inventory Slot (`--rpg-inset`):** `#1a2440` (Slate Indigo; `#f2eadb` = 12.82:1 PASS; `#c5bfb2` = 8.37:1 PASS)
-- **Structural & Gilded Borders:** `#2b385c` (`--rpg-border`), `#b89352` (`--rpg-gold-border`)
-- **Primary & Secondary Parchment Ink:** `#f2eadb` (`--rpg-ink`), `#c5bfb2` (`--rpg-ink-soft`)
-- **Muted Gold Accent (`--rpg-gold`):** `#d4ad63` (8.98:1 on canvas, 8.10:1 on surface; dark ink `#0b1020` on `#d4ad63` button = 8.98:1 PASS)
-- **Arcane Lavender (`--rpg-lavender`):** `#b8a4e3` (7.70:1 on surface, 6.90:1 on inset PASS)
-- **Realm Emerald (`--rpg-emerald`):** `#56c596` (7.99:1 on surface, 7.17:1 on inset; dark ink `#0b1020` on `#56c596` button = 8.86:1 PASS)
+## 2. Palette (`--rpg-*` token names kept for compatibility)
 
-### Light Fantasy: Parchment Tome (Theme Toggle)
-- **Canvas (`--rpg-bg`):** `#f4ede0` (Warm Manuscript Parchment; `#1a2238` = 13.56:1 PASS)
-- **Vellum Card (`--rpg-surface`):** `#fbf7ef` (Ivory Vellum; `#1a2238` = 14.78:1 PASS; `#474e63` = 7.74:1 PASS)
-- **Aged Paper Inset (`--rpg-inset`):** `#e9dfd0` (Aged Inset; `#1a2238` = 11.98:1 PASS; `#474e63` = 6.28:1 PASS)
-- **Structural & Gilded Borders:** `#cbbda6` (`--rpg-border`), `#947032` (`--rpg-gold-border`)
-- **Primary & Secondary Ink:** `#1a2238` (`--rpg-ink`), `#474e63` (`--rpg-ink-soft`)
-- **Antique Gold Accent (`--rpg-gold`):** `#7d5a1a` (5.87:1 on vellum, 5.39:1 on parchment, 4.76:1 on inset PASS); Gold button fill `#c89d4c` with `#131b31` ink = 6.82:1 PASS
-- **Mystic Lavender (`--rpg-lavender`):** `#5b4696` (7.12:1 on vellum, 5.77:1 on inset PASS)
-- **Forest Emerald (`--rpg-emerald`):** `#186b4c` (6.05:1 on vellum, 4.91:1 on inset; `#fbf7ef` on `#186b4c` badge = 6.05:1 PASS)
+| Token | Light | Dark |
+|---|---|---|
+| bg | `#f5f6f3` | `#07080a` |
+| surface | `#ffffff` | `#0c0f13` |
+| inset | `#f0f2ee` | `#13171d` |
+| ink | `#121417` | `#eef1f3` |
+| ink-soft | `#55585c` | `#a4a8ad` |
+| accent text (`--rpg-gold`) | `#4338ca` | `#a5b4fc` |
+| primary button (`--rpg-gold-fill` / ink) | `#121417` / `#fff` | `#eef1f3` / `#0a0b0d` |
+| brand indigo (`--brand`) | `#6366f1` | `#818cf8` |
+| violet (`--rpg-lavender`) | `#6d28d9` | `#c4b5fd` |
+| teal (`--rpg-emerald`) | `#0f766e` | `#5eead4` |
 
-## 3. Typography Rules
+## 3. Type
 
-- **Display & Chapter Headings:** `Cinzel` (`font-display`, weight 600–700) for hero title and section headings, lending crisp fantasy-chronicle authority without hurting scannability.
-- **Body & Recruiter Copy:** `Plus Jakarta Sans` (`font-body`, 14px–16px, generous `leading-relaxed`) across project descriptions, deliverables, and navigation.
-- **Micro HUD Tags:** `Silkscreen` (`font-micro`, 9px–11px uppercase) reserved strictly for RPG chapter labels, stage numbers (`LVL 01`), and static `NEW` seals.
-- **Metrics & IDs:** `IBM Plex Mono` (`font-code`) for years, credential IDs, and Codex discovery counters.
+- Inter for headings and body (headings 600, tracking around -0.04em).
+- Fraunces italic for the single accent word per heading (`.text-accent-serif`), gradient blue, violet, pink, orange (or the section tone).
+- JetBrains Mono for numbers, labels, tags and IDs (`font-code`, `font-micro`).
 
-## 4. Layout, Responsive Reflow & Motion
+## 4. Motion
 
-- **3-State Reflow:**
-  - Narrow (`< 768px`): Single column, `MENU` folio drawer button (`44x44px` minimum targets), touch-friendly map panning, full-width quest & skill stack.
-  - Tablet / Small Laptop (`768px` to `1023px`): 2-column Quest Grid, side-by-side Character & Academic Guilds, responsive Overworld Map track.
-  - Desktop (`>= 1024px`): Asymmetric Hero Title Screen (`1.15fr / 0.85fr`), 1 Featured Quest Plate + 3-column Quest Inventory Grid, 2-column Skill Tree + sticky Attribute Codex (`330px`), and 2-column Guild Hall Contact layout.
-- **Pixel Rendering Rule:** Apply `.rpg-pixel-art` (`image-rendering: pixelated`) strictly to authentic pixel-art illustrations (`hero-background.webp`, `feryadi-yulius-avatar.webp`); keep project screenshots and SVG logos smoothly rendered.
-- **Motion Discipline (MOTION 2):** Pointer-reactive cursor lantern, gentle starfield parallax, card border sheen, and smooth tab/modal transitions with zero infinite pulse/bounce/float loops.
+Hover tint on cards and color transitions only. No looping animation.

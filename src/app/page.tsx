@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {
   ExternalLink,
+  ArrowRight,
+  ArrowUpRight,
   Users,
   Calendar,
   Link as LinkIcon,
@@ -39,7 +41,6 @@ import {
 import { SectionWrapper } from '@/components/section-wrapper';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
-import { RpgRealmBackdrop } from '@/components/rpg-realm-backdrop';
 import { ExperienceJourneyMap } from '@/components/experience-journey-map';
 import { FloatingRobotButton } from '@/components/floating-robot-button';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
@@ -57,8 +58,11 @@ import {
 } from '@/lib/data';
 import { useViewedItems } from '@/hooks/use-viewed-items';
 
-type HeroTab = 'status' | 'active';
 type SkillGroup = 'all' | 'agentic' | 'deeplearning' | 'engineering' | 'analytics';
+
+const HERO_TAB_TONES = ['tone-blue', 'tone-violet', 'tone-pink', 'tone-amber'] as const;
+
+
 
 const SKILL_BRANCHES: Array<{
   id: Exclude<SkillGroup, 'all'>;
@@ -116,8 +120,7 @@ function countQuestsUsingSkill(skill: SkillItem): number {
 export default function Home() {
   const { isViewed, markAsViewed, isLoaded } = useViewedItems();
 
-  const [fxEnabled, setFxEnabled] = useState(true);
-  const [heroTab, setHeroTab] = useState<HeroTab>('status');
+  const [heroProjectIdx, setHeroProjectIdx] = useState(0);
   const [questSearch, setQuestSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | ProjectCategory>('all');
   const [showAllProjects, setShowAllProjects] = useState(false);
@@ -125,56 +128,20 @@ export default function Home() {
   const [activeSkillName, setActiveSkillName] = useState<string>(SKILLS_DATA.skills[0]?.name || '');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const heroRef = useRef<HTMLElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    try {
-      const savedFx = localStorage.getItem('rpg-fx');
-      if (savedFx === 'off') {
-        setFxEnabled(false);
-      }
-    } catch (e) {}
-
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
-  const toggleFx = () => {
-    setFxEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('rpg-fx', next ? 'on' : 'off');
-      } catch (e) {}
-      return next;
-    });
-  };
-
-  // Gentle pointer parallax on hero illustration without React re-renders
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!fxEnabled || !heroRef.current) return;
-    if (e.pointerType === 'touch') return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / (rect.width || 1) - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / (rect.height || 1) - 0.5) * 2;
-    heroRef.current.style.setProperty('--hx', `${(nx * -10).toFixed(2)}px`);
-    heroRef.current.style.setProperty('--hy', `${(ny * -7).toFixed(2)}px`);
-  };
-
-  const handleHeroPointerLeave = () => {
-    if (!heroRef.current) return;
-    heroRef.current.style.setProperty('--hx', '0px');
-    heroRef.current.style.setProperty('--hy', '0px');
-  };
-
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!fxEnabled) return;
+    if (e.pointerType === 'touch') return;
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
     e.currentTarget.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
   };
-
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText('feryadiyulius24@gmail.com');
@@ -262,212 +229,255 @@ export default function Home() {
     return SKILL_BRANCHES.filter((b) => b.id === selectedSkillBranch);
   }, [selectedSkillBranch]);
 
+  const heroProjects = PROJECTS_DATA.projects.slice(0, 4);
+  const heroProject = heroProjects[heroProjectIdx] ?? heroProjects[0];
+  const heroProjectLink =
+    heroProject && 'link' in heroProject && typeof heroProject.link === 'string' && heroProject.link
+      ? heroProject.link
+      : undefined;
+  const heroTools = SKILLS_DATA.skills.filter((s) => s.logo).slice(0, 6);
+
   return (
     <div className="relative min-h-screen text-[var(--rpg-ink)] font-body">
-      <RpgRealmBackdrop enabled={fxEnabled} />
+      <Header />
 
-      <Header
-        fxEnabled={fxEnabled}
-        onToggleFx={toggleFx}
-      />
+      <main id="main-content" className="relative">
+        {/* Hero: centered statement, contact strip, then a framed project showcase over a warm horizon arc */}
+        <section id="hero" className="relative overflow-hidden">
+          <div aria-hidden="true" className="bg-hero-grid pointer-events-none absolute inset-0" />
 
-      <main id="main-content" className="relative z-10">
-        {/* Atmospheric Pixel Fantasy RPG Hero Title Screen */}
-        <section
-          id="hero"
-          ref={heroRef}
-          onPointerMove={handleHeroPointerMove}
-          onPointerLeave={handleHeroPointerLeave}
-          className="relative overflow-hidden border-b border-[var(--rpg-border)]"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-4 will-change-transform transition-transform duration-150 ease-out"
-            style={{
-              transform: fxEnabled
-                ? 'translate3d(var(--hx, 0px), var(--hy, 0px), 0) scale(1.03)'
-                : 'scale(1.02)',
-            }}
-          >
-            <Image
-              src="/images/hero-background.webp"
-              alt="16-bit fantasy pixel landscape backdrop"
-              fill
-              priority
-              className="rpg-pixel-art object-cover object-center opacity-50"
-            />
+          <div className="relative mx-auto max-w-[1240px] px-4 pt-14 text-center sm:px-6 md:pt-20 lg:px-8">
+            <a
+              href="#experience"
+              className="mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--rpg-border-hi)] bg-[var(--rpg-surface)] py-1 pl-1 pr-3.5 text-[13px] text-[var(--rpg-ink-soft)] shadow-sm transition-colors hover:text-[var(--rpg-ink)]"
+            >
+              <span className="tone-teal tone-chip inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-code text-[11px] font-semibold">
+                <span aria-hidden="true" className="tone-dot h-1.5 w-1.5 rounded-full" />
+                Now
+              </span>
+              <span className="truncate">AI Engineer at Great Giant Foods</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+
+            <h1 className="mx-auto mt-7 max-w-5xl text-[var(--rpg-ink)]">
+              <span className="block text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
+                Feryadi Yulius
+              </span>
+              <span className="mt-4 block text-[clamp(1.35rem,3.4vw,2.6rem)] font-medium leading-tight tracking-[-0.03em] text-[var(--rpg-ink-soft)]">
+                Data Scientist &amp;{' '}
+                <span className="text-accent-serif whitespace-nowrap text-[1.12em]">AI Engineer</span>
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--rpg-ink-soft)]">
+              Based in Bandar Lampung. I build production computer
+              vision, deep learning, retrieval-augmented language systems, and business
+              intelligence tools.
+            </p>
+
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-[var(--rpg-border-hi)] bg-[var(--rpg-surface)] py-1 pl-3.5 pr-1 shadow-sm">
+                <span className="truncate font-code text-[13px] text-[var(--rpg-ink)]">
+                  feryadiyulius24@gmail.com
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--rpg-inset)] px-2.5 font-code text-[11px] text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-ink)]"
+                >
+                  {copiedEmail ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span aria-live="polite">{copiedEmail ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+
+              <Button asChild size="lg">
+                <a href="#projects">
+                  <span>View projects</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </Button>
+
+              <Button asChild size="lg" variant="outline">
+                <a href="/CV - Feryadi Yulius.pdf" target="_blank" rel="noopener noreferrer">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[var(--tone-coral)] to-[var(--tone-amber)] text-[#ffffff]">
+                    <Download className="!h-3 !w-3" aria-hidden="true" />
+                  </span>
+                  <span>Download CV</span>
+                </a>
+              </Button>
+            </div>
+
+            <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-[13px] text-[var(--rpg-ink-soft)]">
+              <span className="mr-1 font-code text-xs">my stack</span>
+              {heroTools.map((tool) => (
+                <span
+                  key={tool.name}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--rpg-border)] bg-[var(--rpg-surface)]/80 px-2.5 py-1 text-[var(--rpg-ink)]"
+                >
+                  <Image
+                    src={tool.logo}
+                    alt=""
+                    width={16}
+                    height={16}
+                    unoptimized
+                    className="h-4 w-4 object-contain"
+                  />
+                  {tool.name}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(105deg, rgba(11, 16, 32, 0.84) 0%, rgba(11, 16, 32, 0.58) 55%, rgba(11, 16, 32, 0.36) 100%)',
-            }}
-          />
+          {/* Showcase window */}
+          <div className="relative mx-auto mt-14 max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div
+              aria-hidden="true"
+              className="hero-aurora pointer-events-none absolute inset-x-0 -top-20 h-[420px]"
+            />
 
-          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.12fr_0.88fr] lg:px-8">
-            {/* Hero Intro & CTAs (fixed high-contrast light-on-dark tokens over dark scenic art) */}
-            <div className="space-y-5">
-              <p className="inline-flex items-center gap-2 rounded-[4px] border border-[#b89352]/70 bg-[#131b31]/90 px-3 py-1 font-micro text-[10px] uppercase tracking-wider text-[#d4ad63]">
-                Class: Data Scientist &amp; AI Engineer · Bandar Lampung
-              </p>
+            <div className="gradient-frame relative shadow-[0_30px_80px_-40px_rgba(var(--glow-rgb),0.6)]">
+            <div className="overflow-hidden rounded-[17px] bg-[var(--rpg-surface)]">
+              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--rpg-border)] px-3 py-2.5 sm:gap-3 sm:px-4">
+                <span className="hidden items-center gap-2 pl-1 pr-2 font-code text-[11px] text-[var(--rpg-ink-soft)] sm:flex">
+                  <span aria-hidden="true" className="tone-pink tone-dot h-2 w-2 rounded-full" />
+                  featured
+                </span>
 
-              <h1 className="rpg-title-shadow font-display text-[clamp(2.3rem,5vw,4.1rem)] font-bold leading-[1.06] tracking-wide text-[#f2eadb]">
-                Feryadi Yulius
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#c5bfb2]">
-                Building production computer vision, deep learning, retrieval-augmented language
-                systems, and business intelligence tools, presented as an interactive adventure chronicle.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Button asChild size="lg">
-                  <a href="#projects">
-                    <span>Enter Quest Log</span>
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </Button>
-
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="border-[#b89352] bg-[#131b31]/95 text-[#f2eadb] hover:border-[#d4ad63] hover:text-[#d4ad63]"
+                <div
+                  role="tablist"
+                  aria-label="Featured projects"
+                  className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
                 >
-                  <a href="/CV - Feryadi Yulius.pdf" target="_blank" rel="noopener noreferrer">
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Inspect CV (PDF)</span>
-                  </a>
-                </Button>
-              </div>
-            </div>
-
-            {/* Interactive 2-Tab RPG Character Sheet */}
-            <div className="rpg-window-gilded p-4 sm:p-5">
-              <div className="flex items-center gap-3.5 border-b border-[var(--rpg-border)] pb-4">
-                <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-[6px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]">
-                  <Image
-                    src={ABOUT_DATA.avatar}
-                    alt="Feryadi Yulius pixel character portrait"
-                    width={80}
-                    height={80}
-                    priority
-                    className="rpg-pixel-art h-full w-full object-cover"
-                  />
+                  {heroProjects.map((project, idx) => {
+                    const isActive = idx === heroProjectIdx;
+                    return (
+                      <button
+                        key={project.title}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setHeroProjectIdx(idx)}
+                        className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors sm:min-h-[34px] ${
+                          isActive
+                            ? 'border-[var(--rpg-border-hi)] bg-[var(--rpg-inset)] font-medium text-[var(--rpg-ink)]'
+                            : 'border-transparent text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-ink)]'
+                        }`}
+                      >
+                        <span
+                          className={`${HERO_TAB_TONES[idx % HERO_TAB_TONES.length]} font-code text-[11px] ${
+                            isActive ? 'text-[var(--tone-ink)]' : ''
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="max-w-[180px] truncate">{project.title}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <span className="inline-block rounded-[3px] bg-[var(--rpg-emerald)] px-2 py-0.5 font-micro text-[9px] font-bold uppercase text-[var(--rpg-emerald-ink)]">
-                    ACTIVE: AI ENGINEER @ GGF
-                  </span>
-                  <h2 className="font-display text-base sm:text-lg font-bold text-[var(--rpg-ink)]">
-                    Character Dossier
-                  </h2>
-                  <p className="font-code text-xs text-[var(--rpg-ink-soft)]">
-                    ITERA Data Science · CGPA 3.52/4.00
-                  </p>
-                </div>
-              </div>
 
-              {/* Character Sheet Tabs */}
-              <div
-                role="tablist"
-                aria-label="Character sheet views"
-                className="mt-3 grid grid-cols-2 gap-1.5"
-              >
-                {[
-                  { id: 'status', label: 'Status' },
-                  { id: 'active', label: 'Active Quest' },
-                ].map((tab) => {
-                  const isActive = heroTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setHeroTab(tab.id as HeroTab)}
-                      className={`min-h-[44px] sm:min-h-[34px] rounded-[4px] border px-2 text-xs font-semibold transition-colors ${
-                        isActive
-                          ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
-                          : 'border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-gold)]'
-                      }`}
-                    >
-                      {isActive ? `▸ ${tab.label}` : tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Tab Content */}
-              <div className="mt-3 min-h-[144px]">
-                {heroTab === 'status' && (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rpg-slot p-2.5">
-                      <span className="font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
-                        Quests Built
-                      </span>
-                      <p className="mt-1 font-code text-lg font-semibold text-[var(--rpg-ink)]">
-                        {PROJECTS_DATA.projects.length}
-                      </p>
-                    </div>
-                    <div className="rpg-slot p-2.5">
-                      <span className="font-micro text-[9px] uppercase text-[var(--rpg-lavender)]">
-                        Research &amp; IP
-                      </span>
-                      <p className="mt-1 font-code text-lg font-semibold text-[var(--rpg-ink)]">
-                        {PUBLICATIONS_DATA.entries.length}
-                      </p>
-                    </div>
-                    <div className="rpg-slot p-2.5">
-                      <span className="font-micro text-[9px] uppercase text-[var(--rpg-emerald)]">
-                        Guild Seals
-                      </span>
-                      <p className="mt-1 font-code text-lg font-semibold text-[var(--rpg-ink)]">
-                        {CERTIFICATIONS_DATA.entries.length}
-                      </p>
-                    </div>
-                    <div className="rpg-slot p-2.5">
-                      <span className="font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
-                        Tools Mastered
-                      </span>
-                      <p className="mt-1 font-code text-lg font-semibold text-[var(--rpg-ink)]">
-                        {SKILLS_DATA.skills.length}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {heroTab === 'active' && (
-                  <div className="rpg-slot space-y-2 p-3 text-xs leading-relaxed">
-                    <p className="font-semibold text-[var(--rpg-ink)]">
-                      Great Giant Foods (GGF) · Precision Agriculture CV
-                    </p>
-                    <p className="text-[var(--rpg-ink-soft)]">
-                      Guava Crystal packing pipeline covering detection, counting, sizing, ripeness,
-                      and defect grading using YOLO &amp; PyTorch.
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-1 font-code text-[11px] text-[var(--rpg-emerald)]">
-                      <span>25,000+ fruits/day</span>
-                      <span>·</span>
-                      <span>Latency 30s to ~1s</span>
-                    </div>
-                  </div>
+                {heroProjectLink ? (
+                  <Button asChild size="sm" variant="outline" className="shrink-0">
+                    <a href={heroProjectLink} target="_blank" rel="noopener noreferrer">
+                      <span>Open project</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" variant="outline" className="shrink-0">
+                    <a href="#projects">
+                      <span>See details</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </Button>
                 )}
               </div>
+
+              {heroProject && (
+                <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr]">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[var(--rpg-inset)] md:aspect-auto md:min-h-[380px]">
+                    <Image
+                      src={heroProject.image}
+                      alt={heroProject.title}
+                      fill
+                      sizes="(min-width: 768px) 60vw, 100vw"
+                      priority
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-4 border-t border-[var(--rpg-border)] p-5 text-left sm:p-7 md:border-l md:border-t-0">
+                    <p className="font-code text-xs text-[var(--rpg-ink-soft)]">
+                      <span className={`${HERO_TAB_TONES[heroProjectIdx % HERO_TAB_TONES.length]} text-[var(--tone-ink)]`}>
+                        {String(heroProjectIdx + 1).padStart(2, '0')}
+                      </span>{' '}
+                      / {heroProject.category === 'data-science' ? 'Data Science & AI' : 'Data Analytics & BI'} · {heroProject.year}
+                    </p>
+                    <h2 className="text-2xl font-semibold leading-tight tracking-[-0.03em] text-[var(--rpg-ink)] sm:text-[28px]">
+                      {heroProject.title}
+                    </h2>
+                    <p className="line-clamp-5 text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
+                      {heroProject.description}
+                    </p>
+                    <div className="mt-auto flex flex-wrap gap-1.5">
+                      {heroProject.skills.slice(0, 5).map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-md border border-[var(--rpg-border)] bg-[var(--rpg-inset)] px-2 py-0.5 font-code text-[11px] text-[var(--rpg-ink)]"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+            </div>
+          </div>
+
+          {/* Fact cards */}
+          <div className="relative mx-auto max-w-[1240px] px-4 pb-4 pt-6 sm:px-6 lg:px-8">
+            <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              {[
+                { value: PROJECTS_DATA.projects.length, label: 'Projects', tone: 'tone-blue' },
+                { value: PUBLICATIONS_DATA.entries.length, label: 'Papers, IP and awards', tone: 'tone-violet' },
+                { value: CERTIFICATIONS_DATA.entries.length, label: 'Verified certificates', tone: 'tone-teal' },
+                { value: SKILLS_DATA.skills.length, label: 'Tools in daily use', tone: 'tone-amber' },
+                { value: '3.52', label: 'CGPA, ITERA', tone: 'tone-pink' },
+              ].map((fact, idx) => (
+                <div
+                  key={fact.label}
+                  className={`${fact.tone} tone-card flex flex-col gap-1 rounded-2xl p-4 ${
+                    idx === 4 ? 'col-span-2 md:col-span-1' : ''
+                  }`}
+                >
+                  <dt className="order-2 flex items-center gap-2 text-[13px] leading-snug text-[var(--rpg-ink-soft)]">
+                    <span aria-hidden="true" className="tone-dot h-1.5 w-1.5 shrink-0 rounded-full" />
+                    {fact.label}
+                  </dt>
+                  <dd className="order-1 text-3xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
+
         {/* Main Content Container */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           {/* Chapter I: Character & Origin */}
           <SectionWrapper
             id="about"
-            eyebrow="CHAPTER I · CHARACTER & ORIGIN"
-            title="Character Dossier & Academic Guilds"
+            index="01"
+            eyebrow="About"
+            title={<>Background and <span className="text-accent-serif">education.</span></>}
             description="Background, academic foundations, and core engineering specializations."
           >
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -475,13 +485,13 @@ export default function Home() {
               <div className="space-y-5">
                 <div className="rpg-window p-5 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[6px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]">
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]">
                       <Image
                         src={ABOUT_DATA.avatar}
                         alt="Feryadi Yulius portrait"
                         width={96}
                         height={96}
-                        className="rpg-pixel-art h-full w-full object-cover"
+                        className="h-full w-full object-cover"
                       />
                     </div>
                     <div className="space-y-2">
@@ -503,19 +513,19 @@ export default function Home() {
                 {/* Academic Guilds (Education) */}
                 <div id="education" className="scroll-mt-24 space-y-3">
                   <h3 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                    Academic Guilds
+                    Education
                   </h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {EDUCATION_DATA.entries.map((item) => (
                       <div key={item.institution} className="rpg-window flex items-center gap-3.5 p-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
                           <Avatar className="h-10 w-10 bg-[#ffffff]">
                             <AvatarImage
                               src={item.logo}
                               alt={`${item.institution} emblem`}
                               className="object-contain"
                             />
-                            <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#1a2238]">
+                            <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#241a33]">
                               {item.institution.charAt(0)}
                             </AvatarFallback>
                           </Avatar>
@@ -535,10 +545,10 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right: Core Character Attributes */}
+              {/* Right: Core focus areas */}
               <div className="rpg-window-gilded p-5 sm:p-6">
                 <h3 className="font-display text-lg font-bold text-[var(--rpg-ink)]">
-                  Core Character Attributes
+                  Core focus areas
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
                   Primary engineering and analytical disciplines applied across production and research quests.
@@ -568,8 +578,9 @@ export default function Home() {
           {/* Chapter II: Explorable World Map (Experience) */}
           <SectionWrapper
             id="experience"
-            eyebrow="CHAPTER II · WORLD MAP"
-            title="Explorable Adventure Map"
+            index="02"
+            eyebrow="Experience"
+            title={<>Where I have <span className="text-accent-serif">worked.</span></>}
             description="Trace my progression across industrial AI engineering, BRIN coastal research, and technical mentorship."
           >
             <ExperienceJourneyMap />
@@ -578,7 +589,8 @@ export default function Home() {
           {/* Chapter III: Quest Log & Inventory (Projects) */}
           <SectionWrapper
             id="projects"
-            eyebrow="CHAPTER III · QUEST LOG"
+            index="03"
+            eyebrow="Projects"
             title={PROJECTS_DATA.title}
             description={PROJECTS_DATA.description}
             meta={
@@ -608,7 +620,7 @@ export default function Home() {
                           setSelectedCategory(cat.id);
                           setShowAllProjects(false);
                         }}
-                        className={`min-h-[44px] sm:min-h-[36px] rounded-[4px] border px-3.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-[44px] sm:min-h-[36px] rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
                           isActive
                             ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
                             : 'border-[var(--rpg-border)] bg-[var(--rpg-surface)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
@@ -634,14 +646,14 @@ export default function Home() {
                     value={questSearch}
                     onChange={(e) => setQuestSearch(e.target.value)}
                     placeholder="Search quests, YOLO, Power BI..."
-                    className="min-h-[44px] sm:min-h-[36px] w-full rounded-[4px] border border-[var(--rpg-border)] bg-[var(--rpg-surface)] pl-9 pr-9 text-xs sm:text-sm text-[var(--rpg-ink)] placeholder:text-[var(--rpg-ink-soft)]"
+                    className="min-h-[44px] sm:min-h-[36px] w-full rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] pl-9 pr-9 text-xs sm:text-sm text-[var(--rpg-ink)] placeholder:text-[var(--rpg-ink-soft)]"
                   />
                   {questSearch && (
                     <button
                       type="button"
                       onClick={() => setQuestSearch('')}
                       aria-label="Clear quest search"
-                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[4px] text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-gold)]"
+                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-gold)]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -728,7 +740,8 @@ export default function Home() {
           {/* Chapter IV: Character Skill Tree */}
           <SectionWrapper
             id="skills"
-            eyebrow="CHAPTER IV · SKILL TREE"
+            index="04"
+            eyebrow="Skills"
             title={SKILLS_DATA.title}
             description={SKILLS_DATA.description}
             meta={
@@ -755,7 +768,7 @@ export default function Home() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setSelectedSkillBranch(tab.id as SkillGroup)}
-                      className={`min-h-[44px] sm:min-h-[34px] rounded-[4px] border px-3 text-xs font-semibold transition-colors ${
+                      className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                         isActive
                           ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
                           : 'border-[var(--rpg-border)] bg-[var(--rpg-surface)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
@@ -799,19 +812,19 @@ export default function Home() {
                                 onClick={() => setActiveSkillName(skill.name)}
                                 onFocus={() => setActiveSkillName(skill.name)}
                                 onPointerMove={handleCardPointerMove}
-                                className={`rpg-card-sheen flex min-h-[112px] flex-col items-center justify-between rounded-[4px] border p-3 text-center transition-colors ${
+                                className={`rpg-card-sheen flex min-h-[112px] flex-col items-center justify-between rounded-lg border p-3 text-center transition-colors ${
                                   isSelected
                                     ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]'
                                     : 'border-[var(--rpg-border)] bg-[var(--rpg-bg)] hover:border-[var(--rpg-gold-border)]'
                                 }`}
                               >
-                                <div className="flex h-12 w-full items-center justify-center rounded-[4px] bg-[#ffffff] p-1.5">
+                                <div className="flex h-12 w-full items-center justify-center rounded-lg bg-[#ffffff] p-1.5">
                                   {skill.logos && skill.logos.length > 0 ? (
                                     <div className="flex items-center justify-center -space-x-1.5">
                                       {skill.logos.map((logoItem, lIdx) => (
                                         <div
                                           key={lIdx}
-                                          className="flex h-6 w-6 items-center justify-center rounded-[3px] border border-[#cbbda6] bg-[#ffffff] p-0.5"
+                                          className="flex h-6 w-6 items-center justify-center rounded-md border border-[var(--rpg-border)] bg-[#ffffff] p-0.5"
                                         >
                                           <Image
                                             src={logoItem}
@@ -893,7 +906,7 @@ export default function Home() {
                     </div>
 
                     <div className="flex items-center gap-3.5">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[#ffffff] p-2">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-2">
                         <Image
                           src={activeSkill.logo}
                           alt={activeSkill.name}
@@ -929,7 +942,8 @@ export default function Home() {
           {/* Chapter V: Arcane Grimoire (Publications & IP) */}
           <SectionWrapper
             id="publications"
-            eyebrow="CHAPTER V · ARCANE GRIMOIRE"
+            index="05"
+            eyebrow="Research"
             title={PUBLICATIONS_DATA.title}
             description={PUBLICATIONS_DATA.description}
             meta={
@@ -1058,7 +1072,8 @@ export default function Home() {
           {/* Chapter VI: Verified Guild Seals (Certifications) */}
           <SectionWrapper
             id="certifications"
-            eyebrow="CHAPTER VI · GUILD SEALS"
+            index="06"
+            eyebrow="Certificates"
             title={CERTIFICATIONS_DATA.title}
             description={CERTIFICATIONS_DATA.description}
             meta={
@@ -1075,7 +1090,7 @@ export default function Home() {
                   className="rpg-window rpg-card-sheen flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
                       <Award className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 space-y-1">
@@ -1106,7 +1121,8 @@ export default function Home() {
           {/* Chapter VII: Guild Hall (Contact) */}
           <SectionWrapper
             id="contact"
-            eyebrow="CHAPTER VII · GUILD HALL"
+            index="07"
+            eyebrow="Contact"
             title={CONTACT_DATA.title}
             description={CONTACT_DATA.description}
           >
@@ -1114,7 +1130,7 @@ export default function Home() {
               {/* Direct Invitation & Primary Actions */}
               <div className="flex flex-col justify-between space-y-5">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2.5 py-1 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2.5 py-1 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Open for Quests</span>
                   </div>
@@ -1175,7 +1191,7 @@ export default function Home() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {CONTACT_DATA.contacts.map((contact) => (
                   <div key={contact.name} className="rpg-slot flex items-start gap-3 p-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)]">
                       <contact.icon className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1250,7 +1266,7 @@ function QuestCard({
       >
         {/* Quest Screenshot Frame (smooth rendering, never pixelated) */}
         <div
-          className={`relative shrink-0 overflow-hidden bg-[#0b1020] ${
+          className={`relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
             featured
               ? 'h-56 w-full border-b border-[var(--rpg-border)] md:h-auto md:w-[360px] md:border-b-0 md:border-r'
               : 'h-48 w-full border-b border-[var(--rpg-border)]'
@@ -1266,17 +1282,17 @@ function QuestCard({
 
           <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
             {featured && (
-              <span className="rounded-[3px] border border-[var(--rpg-gold-border)] bg-[#0b1020]/90 px-2 py-0.5 font-micro text-[9px] uppercase text-[#d4ad63]">
-                Featured Quest
+              <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/90 px-2 py-0.5 font-micro text-[9px] uppercase text-[#f5a3c7]">
+                Featured
               </span>
             )}
             <RetroNotificationBadge isVisible={isLoaded && !isProjectViewed} size="sm" />
           </div>
 
           {project.collaboration && (
-            <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-[4px] border border-[var(--rpg-gold-border)] bg-[#0b1020]/92 px-2.5 py-1 text-[#f2eadb]">
+            <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/92 px-2.5 py-1 text-[#f4eefa]">
               {project.collaborationLogo && (
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] bg-[#ffffff] p-0.5">
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#ffffff] p-0.5">
                   <Image
                     src={project.collaborationLogo}
                     alt={project.collaboration}
@@ -1327,7 +1343,7 @@ function QuestCard({
               </span>
             ))}
             {project.skills.length > (featured ? 6 : 4) && (
-              <span className="rounded-[4px] border border-[var(--rpg-border)] px-2 py-0.5 font-code text-[11px] text-[var(--rpg-ink-soft)]">
+              <span className="rounded-lg border border-[var(--rpg-border)] px-2 py-0.5 font-code text-[11px] text-[var(--rpg-ink-soft)]">
                 +{project.skills.length - (featured ? 6 : 4)}
               </span>
             )}
@@ -1336,7 +1352,7 @@ function QuestCard({
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
             <DialogTrigger asChild>
               <Button type="button" size="sm" onClick={() => markAsViewed(projectId)}>
-                <span>Inspect Quest</span>
+                <span>View details</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </DialogTrigger>
@@ -1365,7 +1381,7 @@ function QuestCard({
       {/* Quest Briefing Modal */}
       <DialogContent className="max-w-3xl">
         <DialogHeader className="space-y-3">
-          <div className="relative overflow-hidden rounded-[4px] border border-[var(--rpg-border)] bg-[#0b1020]">
+          <div className="relative overflow-hidden rounded-lg border border-[var(--rpg-border)] bg-[#0e0b1a]">
             <Image
               src={project.image}
               alt={project.title}
@@ -1385,7 +1401,7 @@ function QuestCard({
         {project.collaboration && (
           <div className="rpg-slot flex items-center gap-3 p-3">
             {project.collaborationLogo && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
                 <Image
                   src={project.collaborationLogo}
                   alt={project.collaboration}

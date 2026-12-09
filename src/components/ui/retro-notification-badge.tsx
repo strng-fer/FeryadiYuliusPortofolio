@@ -24,7 +24,7 @@ export function RetroNotificationBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-[2px] border border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] font-micro font-bold uppercase leading-none text-[var(--rpg-gold-ink)]",
+        "inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#e11d48] to-[#c026d3] font-micro font-bold uppercase leading-none text-[#ffffff]",
         badgeSize[size],
         className
       )}
