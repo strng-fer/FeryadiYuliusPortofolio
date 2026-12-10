@@ -12,6 +12,18 @@
     --blue: #3b82f6; --violet: #8b5cf6; --coral: #fb7185; --teal: #14b8a6;
     --amber: #f59e0b; --pink: #ec4899; --sky: #0ea5e9;
   }
+  /* Ink palette (dark theme, ?theme=dark), same values as .dark in globals.css */
+  html.dark {
+    --bg: #07080a; --surface: #0c0f13; --inset: #13171d; --border: rgba(238, 241, 243, 0.1);
+    --ink: #eef1f3; --ink-soft: #a4a8ad; --grid-line: rgba(238, 241, 243, 0.05);
+  }
+  html.dark .aurora { opacity: .32; }
+  html.dark .pill, html.dark .panel, html.dark .float { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 30px 60px -30px rgba(0,0,0,.9); }
+  html.dark .bar i { background: #2a2f36; }
+  html.dark .msg.user { color: var(--bg); }
+  html.dark .input { color: #6b7178; }
+  html.dark .code { background: #07080a; border: 1px solid var(--border); }
+  html.dark .scene { filter: brightness(.78) saturate(.9); }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -127,8 +139,19 @@
 
 <script src="banners.js"></script>
 <script>
-const C = { blue: '#3b82f6', violet: '#8b5cf6', coral: '#fb7185', teal: '#14b8a6', amber: '#f59e0b', pink: '#ec4899', sky: '#0ea5e9' };
-const INK = { blue: '#1d4ed8', violet: '#6d28d9', coral: '#be123c', teal: '#0f766e', amber: '#b45309', pink: '#be185d', sky: '#0369a1' };
+const DARK = new URLSearchParams(location.search).get('theme') === 'dark';
+if (DARK) document.documentElement.classList.add('dark');
+// Tone colors match --tone-* / --tone-*-ink in globals.css for each theme
+const C = DARK
+  ? { blue: '#60a5fa', violet: '#a78bfa', coral: '#fb7185', teal: '#2dd4bf', amber: '#fbbf24', pink: '#f472b6', sky: '#38bdf8' }
+  : { blue: '#3b82f6', violet: '#8b5cf6', coral: '#fb7185', teal: '#14b8a6', amber: '#f59e0b', pink: '#ec4899', sky: '#0ea5e9' };
+const INK = DARK
+  ? { blue: '#93c5fd', violet: '#c4b5fd', coral: '#fda4af', teal: '#5eead4', amber: '#fcd34d', pink: '#f9a8d4', sky: '#7dd3fc' }
+  : { blue: '#1d4ed8', violet: '#6d28d9', coral: '#be123c', teal: '#0f766e', amber: '#b45309', pink: '#be185d', sky: '#0369a1' };
+// Colors used inside the SVG motifs, where CSS variables don't apply to presentation attributes
+const K = DARK
+  ? { grid: '#1f242b', text: '#a4a8ad', node: '#0c0f13', ink: '#eef1f3', lane: '#13171d', cross: '#3a4048', track: '#2a2f36', map: '#161b21', water: '#13263a', road: '#262c34', wheel: '#4a5059' }
+  : { grid: '#eceee9', text: '#55585c', node: '#fff', ink: '#121417', lane: '#f0f2ee', cross: '#c9ccc6', track: '#cfd2cc', map: '#eef1ea', water: '#dbe9f3', road: '#fff', wheel: '#121417' };
 // Same tone gradients as .tone-* in globals.css
 const GRAD = {
   blue: ['blue', 'sky', 'teal', 'teal'], violet: ['violet', 'pink', 'pink', 'coral'], coral: ['coral', 'amber', 'amber', 'amber'],
@@ -156,7 +179,7 @@ const M = {
     const h = 230, n = d.values.length, gap = 14, bw = (W - gap * (n - 1)) / n;
     const s2 = d.values2;
     let g = '';
-    for (let y = 0; y <= 3; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * (h - 20) / 3}" y2="${10 + y * (h - 20) / 3}" stroke="#eceee9" stroke-dasharray="${y === 3 ? '0' : '4 5'}"/>`;
+    for (let y = 0; y <= 3; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * (h - 20) / 3}" y2="${10 + y * (h - 20) / 3}" stroke="${K.grid}" stroke-dasharray="${y === 3 ? '0' : '4 5'}"/>`;
     const bars = d.values.map((v, i) => {
       const x = i * (bw + gap);
       if (s2) {
@@ -166,8 +189,8 @@ const M = {
       }
       return `<rect x="${x}" y="${h - 10 - v * (h - 30)}" width="${bw}" height="${v * (h - 30)}" rx="7" fill="${d.highlight === i ? PAL[0] : PAL[i % PAL.length]}" opacity="${d.highlight == null || d.highlight === i ? 1 : .45}"/>`;
     }).join('');
-    const labels = (d.labels || []).map((l, i) => `<text x="${i * (bw + gap) + bw / 2}" y="${h + 12}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="#55585c">${esc(l)}</text>`).join('');
-    const legend = d.legend ? `<div class="row-l" style="justify-content:flex-start;gap:16px;margin:0 0 10px">${d.legend.map((t, i) => `<span style="display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:12px;color:#55585c"><i style="width:10px;height:10px;border-radius:3px;background:${PAL[i]}"></i>${esc(t)}</span>`).join('')}</div>` : '';
+    const labels = (d.labels || []).map((l, i) => `<text x="${i * (bw + gap) + bw / 2}" y="${h + 12}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="${K.text}">${esc(l)}</text>`).join('');
+    const legend = d.legend ? `<div class="row-l" style="justify-content:flex-start;gap:16px;margin:0 0 10px">${d.legend.map((t, i) => `<span style="display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:12px;color:var(--ink-soft)"><i style="width:10px;height:10px;border-radius:3px;background:${PAL[i]}"></i>${esc(t)}</span>`).join('')}</div>` : '';
     return `${legend}<svg width="${W}" height="${h + 20}">${g}${bars}${labels}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
@@ -176,14 +199,14 @@ const M = {
     const xy = pts.map((v, i) => [8 + i * (W - 16) / (n - 1), 14 + (1 - v) * (h - 28)]);
     const path = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
     let g = '';
-    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${14 + y * (h - 28) / 4}" y2="${14 + y * (h - 28) / 4}" stroke="#eceee9" stroke-dasharray="4 5"/>`;
+    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${14 + y * (h - 28) / 4}" y2="${14 + y * (h - 28) / 4}" stroke="${K.grid}" stroke-dasharray="4 5"/>`;
     const mark = d.mark != null ? xy[d.mark] : xy[n - 1];
     return `${d.title ? `<div class="row-l" style="margin-bottom:10px"><span>${esc(d.title)}</span><span>${esc(d.right || '')}</span></div>` : ''}
       <svg width="${W}" height="${h}"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${PAL[0]}" stop-opacity=".28"/><stop offset="1" stop-color="${PAL[0]}" stop-opacity="0"/></linearGradient>
       <linearGradient id="ls" x1="0" x2="1"><stop offset="0" stop-color="${PAL[0]}"/><stop offset="1" stop-color="${PAL[1]}"/></linearGradient></defs>
       ${g}<path d="${path} L ${xy[n - 1][0]} ${h} L ${xy[0][0]} ${h} Z" fill="url(#lg)"/>
       <path d="${path}" fill="none" stroke="url(#ls)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${mark[0]}" cy="${mark[1]}" r="7" fill="#fff" stroke="${PAL[1]}" stroke-width="3.5"/></svg>
+      <circle cx="${mark[0]}" cy="${mark[1]}" r="7" fill="${K.node}" stroke="${PAL[1]}" stroke-width="3.5"/></svg>
       ${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
@@ -194,10 +217,10 @@ const M = {
     layers.forEach((n, i) => {
       for (let j = 0; j < n; j++) {
         if (i < layers.length - 1) for (let k = 0; k < layers[i + 1]; k++) e += `<line x1="${lx(i)}" y1="${ly(n, j)}" x2="${lx(i + 1)}" y2="${ly(layers[i + 1], k)}" stroke="${PAL[i % PAL.length]}" stroke-opacity="${(j + k) % 3 ? .18 : .55}" stroke-width="${(j + k) % 3 ? 1.2 : 2}"/>`;
-        c += `<circle cx="${lx(i)}" cy="${ly(n, j)}" r="11" fill="#fff" stroke="${PAL[i % PAL.length]}" stroke-width="3"/>`;
+        c += `<circle cx="${lx(i)}" cy="${ly(n, j)}" r="11" fill="${K.node}" stroke="${PAL[i % PAL.length]}" stroke-width="3"/>`;
       }
     });
-    const labels = (d.labels || []).map((l, i) => `<text x="${lx(i)}" y="${h + 14}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="#55585c">${esc(l)}</text>`).join('');
+    const labels = (d.labels || []).map((l, i) => `<text x="${lx(i)}" y="${h + 14}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="${K.text}">${esc(l)}</text>`).join('');
     return `<svg width="${W}" height="${h + 22}">${e}${c}${labels}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
@@ -206,8 +229,8 @@ const M = {
     const centers = [[80, 80], [230, 90], [150, 200], [60, 210], [250, 215]].slice(0, groups);
     centers.forEach((cc, gi) => { for (let k = 0; k < (d.per || 6); k++) nodes.push({ x: cc[0] + (r() - .5) * 110, y: cc[1] + (r() - .5) * 95, g: gi, s: k === 0 ? 11 : 5 + r() * 4 }); });
     let e = '';
-    nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j > i) { const dd = Math.hypot(a.x - b.x, a.y - b.y); if ((a.g === b.g && dd < 75) || (a.g !== b.g && dd < 70 && r() < .5)) e += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${a.g === b.g ? PAL[a.g % PAL.length] : '#c9ccc6'}" stroke-opacity="${a.g === b.g ? .45 : .7}" stroke-width="1.5"/>`; } }));
-    const c = nodes.map((n) => `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.s.toFixed(1)}" fill="${PAL[n.g % PAL.length]}" stroke="#fff" stroke-width="2"/>`).join('');
+    nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j > i) { const dd = Math.hypot(a.x - b.x, a.y - b.y); if ((a.g === b.g && dd < 75) || (a.g !== b.g && dd < 70 && r() < .5)) e += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${a.g === b.g ? PAL[a.g % PAL.length] : K.cross}" stroke-opacity="${a.g === b.g ? .45 : .7}" stroke-width="1.5"/>`; } }));
+    const c = nodes.map((n) => `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.s.toFixed(1)}" fill="${PAL[n.g % PAL.length]}" stroke="${K.node}" stroke-width="2"/>`).join('');
     return `<svg width="${W}" height="${h}">${e}${c}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
@@ -215,30 +238,30 @@ const M = {
     const r = rng(d.seed || 3), h = 260;
     const centers = [[85, 80], [215, 105], [120, 195], [240, 210]].slice(0, d.groups || 3);
     let g = '';
-    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * 60}" y2="${10 + y * 60}" stroke="#eceee9" stroke-dasharray="4 5"/>`;
+    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * 60}" y2="${10 + y * 60}" stroke="${K.grid}" stroke-dasharray="4 5"/>`;
     let c = '';
     centers.forEach((cc, gi) => { for (let k = 0; k < 18; k++) { const a = r() * Math.PI * 2, m = Math.sqrt(r()) * 42; c += `<circle cx="${(cc[0] + Math.cos(a) * m * 1.2).toFixed(1)}" cy="${(cc[1] + Math.sin(a) * m).toFixed(1)}" r="5.5" fill="${PAL[gi % PAL.length]}" fill-opacity=".8"/>`; } });
     const q = centers[d.query ?? 0];
-    return `<svg width="${W}" height="${h}">${g}${c}<circle cx="${q[0]}" cy="${q[1]}" r="48" fill="none" stroke="${PAL[0]}" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#121417" stroke="#fff" stroke-width="3"/></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+    return `<svg width="${W}" height="${h}">${g}${c}<circle cx="${q[0]}" cy="${q[1]}" r="48" fill="none" stroke="${PAL[0]}" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="${K.ink}" stroke="${K.node}" stroke-width="3"/></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
   map: (d) => {
     const r = rng(d.seed || 11), h = 270;
     let roads = '';
-    for (let k = 0; k < 7; k++) { const y = r() * h, y2 = r() * h; roads += `<path d="M -10 ${y} C 100 ${y + 40} 200 ${y2 - 40} ${W + 10} ${y2}" stroke="#fff" stroke-width="${k % 3 ? 4 : 8}" fill="none"/>`; }
+    for (let k = 0; k < 7; k++) { const y = r() * h, y2 = r() * h; roads += `<path d="M -10 ${y} C 100 ${y + 40} 200 ${y2 - 40} ${W + 10} ${y2}" stroke="${K.road}" stroke-width="${k % 3 ? 4 : 8}" fill="none"/>`; }
     const heat = (d.heat || [[90, 90], [210, 160], [140, 210]]).map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${46 - i * 6}" fill="url(#hg${i % 3})"/>`).join('');
     const pins = (d.pins || [[90, 90], [210, 160], [140, 210], [250, 70], [55, 200]]).map((p, i) => `<g transform="translate(${p[0]} ${p[1]})"><path d="M0 0 C -9 -13 -12 -18 -12 -24 A 12 12 0 1 1 12 -24 C 12 -18 9 -13 0 0 Z" fill="${PAL[i % PAL.length]}" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-24" r="4.5" fill="#fff"/></g>`).join('');
     const defs = [0, 1, 2].map((i) => `<radialGradient id="hg${i}"><stop offset="0" stop-color="${PAL[i % PAL.length]}" stop-opacity=".45"/><stop offset="1" stop-color="${PAL[i % PAL.length]}" stop-opacity="0"/></radialGradient>`).join('');
-    return `<svg width="${W}" height="${h}" style="border-radius:12px;display:block"><defs>${defs}<clipPath id="mc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#mc)"><rect width="${W}" height="${h}" fill="#eef1ea"/><path d="M ${W * .62} -10 C ${W * .55} 80 ${W * .8} 150 ${W * .7} ${h + 10} L ${W + 10} ${h + 10} L ${W + 10} -10 Z" fill="#dbe9f3"/>${roads}${heat}${pins}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+    return `<svg width="${W}" height="${h}" style="border-radius:12px;display:block"><defs>${defs}<clipPath id="mc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#mc)"><rect width="${W}" height="${h}" fill="${K.map}"/><path d="M ${W * .62} -10 C ${W * .55} 80 ${W * .8} 150 ${W * .7} ${h + 10} L ${W + 10} ${h + 10} L ${W + 10} -10 Z" fill="${K.water}"/>${roads}${heat}${pins}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
   queue: (d) => {
     const h = 250;
-    const car = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="0" y="6" width="40" height="18" rx="6" fill="${c}"/><rect x="8" y="0" width="22" height="12" rx="4" fill="${c}" opacity=".7"/><circle cx="10" cy="25" r="4.5" fill="#121417"/><circle cx="30" cy="25" r="4.5" fill="#121417"/></g>`;
-    const lane = (y, n, c) => { let s = `<rect x="0" y="${y - 8}" width="${W}" height="46" rx="10" fill="#f0f2ee"/>`; for (let k = 0; k < n; k++) s += car(6 + k * 48, y, c); return s; };
-    const pump = (y, c) => `<g transform="translate(${W - 52} ${y - 14})"><rect width="38" height="56" rx="8" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="8" y="8" width="22" height="12" rx="3" fill="${c}" opacity=".35"/></g>`;
+    const car = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="0" y="6" width="40" height="18" rx="6" fill="${c}"/><rect x="8" y="0" width="22" height="12" rx="4" fill="${c}" opacity=".7"/><circle cx="10" cy="25" r="4.5" fill="${K.wheel}"/><circle cx="30" cy="25" r="4.5" fill="${K.wheel}"/></g>`;
+    const lane = (y, n, c) => { let s = `<rect x="0" y="${y - 8}" width="${W}" height="46" rx="10" fill="${K.lane}"/>`; for (let k = 0; k < n; k++) s += car(6 + k * 48, y, c); return s; };
+    const pump = (y, c) => `<g transform="translate(${W - 52} ${y - 14})"><rect width="38" height="56" rx="8" fill="${K.node}" stroke="${c}" stroke-width="3"/><rect x="8" y="8" width="22" height="12" rx="3" fill="${c}" opacity=".35"/></g>`;
     return `<svg width="${W}" height="${h}">
-      <text x="0" y="14" font-family="JetBrains Mono" font-size="12" fill="#55585c">λ arrivals</text><text x="${W}" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="12" fill="#55585c">μ service</text>
+      <text x="0" y="14" font-family="JetBrains Mono" font-size="12" fill="${K.text}">λ arrivals</text><text x="${W}" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="12" fill="${K.text}">μ service</text>
       ${lane(42, 5, PAL[0])}${pump(42, PAL[0])}
       ${lane(112, 4, PAL[1])}${pump(112, PAL[1])}
       ${lane(182, 2, PAL[2])}${pump(182, PAL[2])}
@@ -260,7 +283,7 @@ const M = {
       : o.type === 'boat' ? `<g transform="translate(${o.x + 8} ${o.y + o.h * .3})"><path d="M 0 ${o.h * .35} L ${o.w - 16} ${o.h * .35} L ${o.w - 30} ${o.h * .6} L 14 ${o.h * .6} Z" fill="#334155"/><rect x="${o.w * .35}" y="0" width="${o.w * .25}" height="${o.h * .35}" fill="#f8fafc" stroke="#334155" stroke-width="2"/></g>`
       : o.type === 'buoy' ? `<g transform="translate(${o.x + o.w / 2} ${o.y + o.h / 2})"><circle r="${o.w / 2 - 8}" fill="#fb7185"/><rect x="-${o.w / 2 - 8}" y="-3" width="${o.w - 16}" height="6" fill="#fff"/></g>` : '').join('');
     const boxes = d.boxes.map((b, i) => { const c = PAL[i % PAL.length]; const tw = b.label.length * 7.6 + 14; return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2.5"/><rect x="${b.x - 1.25}" y="${b.y - 22}" width="${tw}" height="22" rx="4" fill="${c}"/><text x="${b.x + 6}" y="${b.y - 7}" font-family="JetBrains Mono" font-size="12.5" font-weight="500" fill="#fff">${esc(b.label)}</text>`; }).join('');
-    return `<svg width="${W}" height="${h}" style="display:block"><defs><clipPath id="dc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#dc)">${scenes[d.scene]()}${obj}${boxes}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+    return `<svg class="scene" width="${W}" height="${h}" style="display:block"><defs><clipPath id="dc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#dc)">${scenes[d.scene]()}${obj}${boxes}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 
   // Image tile + class probabilities
@@ -272,10 +295,10 @@ const M = {
       let p = `<rect width="${s}" height="${s}" fill="#f8ecd9"/>`; for (let k = 0; k < 7; k++) { const x = 18 + r() * 84, y = 18 + r() * 84; p += `<ellipse cx="${x}" cy="${y}" rx="${10 + r() * 10}" ry="${4 + r() * 5}" transform="rotate(${r() * 180} ${x} ${y})" fill="${['#b45309', '#92400e', '#d97706', '#a16207'][k % 4]}"/>`; } return p;
     };
     return `<div style="display:flex;gap:14px;align-items:flex-start">
-        <svg width="${s}" height="${s}" style="border-radius:12px;flex:none"><defs><clipPath id="cc"><rect width="${s}" height="${s}" rx="12"/></clipPath></defs><g clip-path="url(#cc)">${tile(d.tile)}</g><rect x="1.5" y="1.5" width="${s - 3}" height="${s - 3}" rx="11" fill="none" stroke="${PAL[0]}" stroke-width="3"/></svg>
-        <div style="flex:1;font-size:13px;color:#55585c;line-height:1.45"><div class="mono" style="font-size:11.5px;text-transform:uppercase">${esc(d.inputLabel || 'input')}</div><div style="margin-top:6px;color:#121417;font-weight:500;font-size:15px">${esc(d.prediction)}</div></div>
+        <svg class="scene" width="${s}" height="${s}" style="border-radius:12px;flex:none"><defs><clipPath id="cc"><rect width="${s}" height="${s}" rx="12"/></clipPath></defs><g clip-path="url(#cc)">${tile(d.tile)}</g><rect x="1.5" y="1.5" width="${s - 3}" height="${s - 3}" rx="11" fill="none" stroke="${PAL[0]}" stroke-width="3"/></svg>
+        <div style="flex:1;font-size:13px;color:var(--ink-soft);line-height:1.45"><div class="mono" style="font-size:11.5px;text-transform:uppercase">${esc(d.inputLabel || 'input')}</div><div style="margin-top:6px;color:var(--ink);font-weight:500;font-size:15px">${esc(d.prediction)}</div></div>
       </div>
-      <div class="rows" style="margin-top:18px">${d.probs.map((p, i) => `<div><div class="row-l"><span>${esc(p[0])}</span><span></span></div><div class="track"><i style="width:${p[1] * 100}%;background:${i === 0 ? PAL[0] : '#cfd2cc'}"></i></div></div>`).join('')}</div>
+      <div class="rows" style="margin-top:18px">${d.probs.map((p, i) => `<div><div class="row-l"><span>${esc(p[0])}</span><span></span></div><div class="track"><i style="width:${p[1] * 100}%;background:${i === 0 ? PAL[0] : K.track}"></i></div></div>`).join('')}</div>
       ${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
   },
 };

@@ -45,6 +45,7 @@ import { Footer } from '@/components/footer';
 import { ExperienceJourneyMap } from '@/components/experience-journey-map';
 import { FloatingRobotButton } from '@/components/floating-robot-button';
 import { HeroBackgroundSlideshow } from '@/components/hero-background-slideshow';
+import { ProjectImage } from '@/components/project-image';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
 import { ProjectCategory } from '@/lib/data';
 import { getContent, useContent, useLang, useT, type ResolvedProject, type ResolvedSkill } from '@/lib/i18n';
@@ -468,7 +469,7 @@ export default function Home() {
                       from={{ opacity: 0, scale: 1.04 }}
                       className="absolute inset-0"
                     >
-                      <Image
+                      <ProjectImage
                         src={heroProject.image}
                         alt=""
                         fill
@@ -1398,7 +1399,7 @@ function QuestCard({ project, featured, isLoaded, isViewed, onOpen, onPointerMov
             : 'h-48 w-full border-b border-[var(--rpg-border)]'
         }`}
       >
-        <Image
+        <ProjectImage
           src={project.image}
           alt=""
           width={640}
@@ -1585,7 +1586,7 @@ function ProjectDialog({ projects, openKey, onOpenKey }: ProjectDialogProps) {
         <FadeSwap swapKey={project.key} from={{ opacity: 0, y: 8 }} className="grid gap-4">
         <DialogHeader className="space-y-3 pr-0">
           <div className="relative overflow-hidden rounded-lg border border-[var(--rpg-border)] bg-[#0e0b1a]">
-            <Image
+            <ProjectImage
               src={project.image}
               alt={project.title}
               width={800}

@@ -11,10 +11,14 @@ const FOCUS = [
   '40% 50%', '50% 62%', '50% 60%', '50% 72%', '50% 65%', '55% 60%',
 ];
 
-const SLIDES = FOCUS.map((position, i) => ({
-  src: `/images/hero-slides/slide-${String(i + 1).padStart(2, '0')}.webp`,
-  position,
-}));
+const SLIDES = [
+  // Original hero illustration (Frieren), kept as the opening slide
+  { src: '/images/hero-bg.jpg', position: '65% 30%' },
+  ...FOCUS.map((position, i) => ({
+    src: `/images/hero-slides/slide-${String(i + 1).padStart(2, '0')}.webp`,
+    position,
+  })),
+];
 
 const INTERVAL_MS = 6000;
 
