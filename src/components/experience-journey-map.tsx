@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { ActivePill, FadeSwap, Stagger, StaggerItem } from '@/components/motion';
 import { l, resolveLang, type L } from '@/lib/i18n-core';
 import { useLang, useT } from '@/lib/i18n';
+import { handleArrowNav } from '@/lib/arrow-nav';
 
 export interface JourneyMilestone {
   id: string;
@@ -377,6 +378,7 @@ export function ExperienceJourneyMap() {
           role="group"
           aria-label={tx.filterAria}
           className="flex flex-wrap items-center gap-2"
+          onKeyDown={(e) => handleArrowNav(e, { selector: 'button', activate: true, loop: true })}
         >
           {[
             { id: 'all', label: tx.filterAll(milestones.length) },
@@ -449,6 +451,7 @@ export function ExperienceJourneyMap() {
         <div
           ref={scrollContainerRef}
           className="relative z-10 overflow-x-auto px-11 py-4 scroll-smooth"
+          onKeyDown={(e) => handleArrowNav(e, { selector: '[data-journey-node]', activate: true })}
         >
           <div className="relative flex min-w-max items-start gap-4 sm:gap-5 px-2 pb-2">
             {/* Connecting line */}
@@ -467,6 +470,8 @@ export function ExperienceJourneyMap() {
                   key={milestone.id}
                   id={`journey-node-${milestone.id}`}
                   type="button"
+                  data-journey-node
+                  tabIndex={isSelected ? 0 : -1}
                   aria-pressed={isSelected}
                   aria-label={tx.nodeAria(milestone.stageNumber, milestone.title, milestone.company)}
                   onClick={() => {
@@ -528,7 +533,20 @@ export function ExperienceJourneyMap() {
       </div>
 
       {/* Selected role details */}
-      <div className="rpg-window-gilded p-5 sm:p-6">
+      <div
+        className="rpg-window-gilded p-5 sm:p-6"
+        onKeyDown={(e) => {
+          // Left/right anywhere in the details panel steps through the roles
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            handlePrev();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            handleNext();
+          }
+        }}
+      >
         <FadeSwap swapKey={`${selectedMilestone.id}-${lang}`} className="space-y-5">
           {/* Header Spread */}
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

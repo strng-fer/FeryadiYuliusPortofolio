@@ -11,6 +11,7 @@ import {
   Link as LinkIcon,
   Play,
   ChevronRight,
+  ChevronLeft,
   Download,
   Mail,
   Phone,
@@ -46,6 +47,7 @@ import { FloatingRobotButton } from '@/components/floating-robot-button';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
 import { ProjectCategory } from '@/lib/data';
 import { getContent, useContent, useLang, useT, type ResolvedProject, type ResolvedSkill } from '@/lib/i18n';
+import { handleArrowNav } from '@/lib/arrow-nav';
 import { useViewedItems } from '@/hooks/use-viewed-items';
 import {
   ActivePill,
@@ -176,6 +178,12 @@ export default function Home() {
   const [selectedSkillBranch, setSelectedSkillBranch] = useState<SkillGroup>('all');
   const [activeSkillName, setActiveSkillName] = useState<string>(SKILLS_DATA.skills[0]?.name || '');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [openProjectKey, setOpenProjectKey] = useState<string | null>(null);
+
+  const openProject = (key: string | null) => {
+    setOpenProjectKey(key);
+    if (key) markAsViewed(key);
+  };
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -393,6 +401,7 @@ export default function Home() {
                 <div
                   role="tablist"
                   aria-label={t.hero.featuredAria}
+                  onKeyDown={(e) => handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true })}
                   className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
                 >
                   {heroProjects.map((project, idx) => {
@@ -403,6 +412,7 @@ export default function Home() {
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => setHeroProjectIdx(idx)}
                         className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors sm:min-h-[34px] ${
                           isActive
@@ -437,18 +447,21 @@ export default function Home() {
                     </a>
                   </Button>
                 ) : (
-                  <Button asChild size="sm" variant="outline" className="shrink-0">
-                    <a href="#projects">
-                      <span>{t.hero.seeDetails}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                  <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => heroProject && openProject(heroProject.key)}>
+                    <span>{t.hero.seeDetails}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 )}
               </div>
 
               {heroProject && (
                 <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr]">
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[var(--rpg-inset)] md:aspect-auto md:min-h-[380px]">
+                  <button
+                    type="button"
+                    onClick={() => openProject(heroProject.key)}
+                    aria-label={`${t.hero.seeDetails}: ${heroProject.title}`}
+                    className="relative aspect-[16/10] cursor-pointer overflow-hidden bg-[var(--rpg-inset)] md:aspect-auto md:min-h-[380px]"
+                  >
                     <FadeSwap
                       swapKey={heroProjectIdx}
                       from={{ opacity: 0, scale: 1.04 }}
@@ -456,14 +469,14 @@ export default function Home() {
                     >
                       <Image
                         src={heroProject.image}
-                        alt={heroProject.title}
+                        alt=""
                         fill
                         sizes="(min-width: 768px) 60vw, 100vw"
                         priority
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 hover:scale-[1.03]"
                       />
                     </FadeSwap>
-                  </div>
+                  </button>
                   <FadeSwap
                     swapKey={heroProjectIdx}
                     from={{ opacity: 0, x: 14 }}
@@ -663,6 +676,7 @@ export default function Home() {
                 <div
                   role="tablist"
                   aria-label={t.projects.filterAria}
+                  onKeyDown={(e) => handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true })}
                   className="flex flex-wrap gap-2"
                 >
                   {PROJECT_CATEGORIES.map((cat) => {
@@ -674,6 +688,7 @@ export default function Home() {
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => {
                           setSelectedCategory(cat.id);
                           setShowAllProjects(false);
@@ -749,6 +764,11 @@ export default function Home() {
                 </div>
               ) : (
                 <>
+                  {/* Cards: arrow keys move between them, Enter opens the details */}
+                  <div
+                    className="space-y-6"
+                    onKeyDown={(e) => handleArrowNav(e, { selector: '[data-project-card]', mode: 'grid' })}
+                  >
                   {/* Featured project */}
                   {featuredProject && (
                     <FadeSwap swapKey={featuredProject.key}>
@@ -757,7 +777,7 @@ export default function Home() {
                         featured
                         isLoaded={isLoaded}
                         isViewed={isViewed}
-                        markAsViewed={markAsViewed}
+                        onOpen={openProject}
                         onPointerMove={handleCardPointerMove}
                       />
                     </FadeSwap>
@@ -782,7 +802,7 @@ export default function Home() {
                               featured={false}
                               isLoaded={isLoaded}
                               isViewed={isViewed}
-                              markAsViewed={markAsViewed}
+                              onOpen={openProject}
                               onPointerMove={handleCardPointerMove}
                             />
                           </motion.div>
@@ -790,6 +810,7 @@ export default function Home() {
                       </AnimatePresence>
                     </div>
                   )}
+                  </div>
 
                   {!isSearchingQuests && filteredProjects.length > 7 && (
                     <div className="flex justify-center pt-2">
@@ -824,7 +845,12 @@ export default function Home() {
           >
             <div className="space-y-6">
               {/* Branch Selector */}
-              <div role="tablist" aria-label={t.skills.filterAria} className="flex flex-wrap gap-2">
+              <div
+                role="tablist"
+                aria-label={t.skills.filterAria}
+                className="flex flex-wrap gap-2"
+                onKeyDown={(e) => handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true })}
+              >
                 {[
                   { id: 'all', label: `${t.skills.tabs.all} (${skillBranchCounts.all})` },
                   { id: 'agentic', label: `${t.skills.tabs.agentic} (${skillBranchCounts.agentic})` },
@@ -839,6 +865,7 @@ export default function Home() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      tabIndex={isActive ? 0 : -1}
                       onClick={() => setSelectedSkillBranch(tab.id as SkillGroup)}
                       className={`relative min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                         isActive
@@ -853,7 +880,10 @@ export default function Home() {
                 })}
               </div>
 
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_330px]">
+              <div
+                className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_330px]"
+                onKeyDown={(e) => handleArrowNav(e, { selector: '[data-skill]', mode: 'grid' })}
+              >
                 {/* Skill categories: replay the stagger each time the branch filter changes */}
                 <Stagger key={selectedSkillBranch} step={0.05} onMount className="space-y-5">
                   {visibleSkillBranches.map((branch) => {
@@ -882,6 +912,7 @@ export default function Home() {
                                 key={skill.name}
                                 type="button"
                                 aria-pressed={isSelected}
+                                data-skill
                                 onClick={() => setActiveSkillName(skill.name)}
                                 onFocus={() => setActiveSkillName(skill.name)}
                                 onPointerMove={handleCardPointerMove}
@@ -1027,7 +1058,10 @@ export default function Home() {
               </span>
             }
           >
-            <Stagger className="space-y-3">
+            <Stagger
+              className="space-y-3"
+              onKeyDown={(e) => handleArrowNav(e, { selector: '[data-abstract]' })}
+            >
               {PUBLICATIONS_DATA.entries.map((item, idx) => {
                 const publicationId = `publication-${idx}`;
                 const isPublicationViewed = isViewed(publicationId);
@@ -1066,6 +1100,7 @@ export default function Home() {
                           type="button"
                           variant="outline"
                           size="sm"
+                          data-abstract
                           onClick={() => markAsViewed(publicationId)}
                           className="shrink-0"
                         >
@@ -1155,7 +1190,10 @@ export default function Home() {
               </span>
             }
           >
-            <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Stagger
+              className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              onKeyDown={(e) => handleArrowNav(e, { selector: '[data-verify]', mode: 'grid' })}
+            >
               {CERTIFICATIONS_DATA.entries.map((item) => (
                 <StaggerItem key={item.credentialId} className="h-full">
                 <div
@@ -1181,7 +1219,7 @@ export default function Home() {
                   </div>
 
                   <Button asChild variant="emerald" size="sm" className="shrink-0">
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" data-verify>
                       <span>{t.certificates.verify}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
@@ -1272,7 +1310,10 @@ export default function Home() {
               </div>
 
               {/* Direct Communication Channels */}
-              <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Stagger
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                onKeyDown={(e) => handleArrowNav(e, { selector: 'a', mode: 'grid' })}
+              >
                 {CONTACT_DATA.contacts.map((contact) => (
                   <StaggerItem key={contact.href + contact.value} className="rpg-slot lift-on-hover flex items-start gap-3 p-3.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)]">
@@ -1310,6 +1351,12 @@ export default function Home() {
         </div>
       </main>
 
+      <ProjectDialog
+        projects={filteredProjects.some((p) => p.key === openProjectKey) ? filteredProjects : PROJECTS_DATA.projects}
+        openKey={openProjectKey}
+        onOpenKey={openProject}
+      />
+
       <Footer />
       <FloatingRobotButton />
     </div>
@@ -1321,128 +1368,122 @@ interface QuestCardProps {
   featured: boolean;
   isLoaded: boolean;
   isViewed: (id: string) => boolean;
-  markAsViewed: (id: string) => void;
+  onOpen: (key: string) => void;
   onPointerMove: (e: React.PointerEvent<HTMLElement>) => void;
 }
 
-function QuestCard({
-  project,
-  featured,
-  isLoaded,
-  isViewed,
-  markAsViewed,
-  onPointerMove,
-}: QuestCardProps) {
+/** Project card. The whole card opens the detail dialog; the demo/video links stay separate. */
+function QuestCard({ project, featured, isLoaded, isViewed, onOpen, onPointerMove }: QuestCardProps) {
   const t = useT();
   const tp = t.projects;
-  const projectId = project.key;
-  const isProjectViewed = isViewed(projectId);
+  const isProjectViewed = isViewed(project.key);
   const videoDemo =
     'videoDemo' in project && typeof project.videoDemo === 'string' ? project.videoDemo : undefined;
   const isDS = project.category === 'data-science';
   const categoryName = isDS ? t.category.ds : t.category.da;
 
   return (
-    <Dialog>
-      <article
-        onPointerMove={onPointerMove}
-        className={`rpg-card-sheen lift-on-hover flex h-full flex-col overflow-hidden ${
-          featured ? 'rpg-window-gilded md:flex-row' : 'rpg-window'
+    <article
+      onPointerMove={onPointerMove}
+      className={`rpg-card-sheen lift-on-hover relative flex h-full cursor-pointer flex-col overflow-hidden has-[.card-open:focus-visible]:outline has-[.card-open:focus-visible]:outline-2 has-[.card-open:focus-visible]:outline-offset-2 has-[.card-open:focus-visible]:outline-[var(--rpg-focus)] ${
+        featured ? 'rpg-window-gilded md:flex-row' : 'rpg-window'
+      }`}
+    >
+      {/* Project screenshot */}
+      <div
+        className={`card-media relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
+          featured
+            ? 'h-56 w-full border-b border-[var(--rpg-border)] md:h-auto md:w-[360px] md:border-b-0 md:border-r'
+            : 'h-48 w-full border-b border-[var(--rpg-border)]'
         }`}
       >
-        {/* Project screenshot */}
-        <div
-          className={`card-media relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
-            featured
-              ? 'h-56 w-full border-b border-[var(--rpg-border)] md:h-auto md:w-[360px] md:border-b-0 md:border-r'
-              : 'h-48 w-full border-b border-[var(--rpg-border)]'
-          }`}
-        >
-          <Image
-            src={project.image}
-            alt={project.title}
-            width={640}
-            height={400}
-            className="h-full w-full object-cover"
-          />
+        <Image
+          src={project.image}
+          alt=""
+          width={640}
+          height={400}
+          className="h-full w-full object-cover"
+        />
 
-          <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
-            {featured && (
-              <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/90 px-2 py-0.5 font-micro text-[9px] uppercase text-[#f5a3c7]">
-                {tp.featuredBadge}
+        <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
+          {featured && (
+            <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/90 px-2 py-0.5 font-micro text-[9px] uppercase text-[#f5a3c7]">
+              {tp.featuredBadge}
+            </span>
+          )}
+          <RetroNotificationBadge isVisible={isLoaded && !isProjectViewed} size="sm" />
+        </div>
+
+        {project.collaboration && (
+          <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/92 px-2.5 py-1 text-[#f4eefa]">
+            {project.collaborationLogo && (
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#ffffff] p-0.5">
+                <Image
+                  src={project.collaborationLogo}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="h-full w-full object-contain"
+                />
               </span>
             )}
-            <RetroNotificationBadge isVisible={isLoaded && !isProjectViewed} size="sm" />
+            <span className="text-[11px] font-semibold">
+              {project.collaboration.includes('BRIN') ? tp.brinAlliance : project.collaboration}
+            </span>
           </div>
+        )}
+      </div>
 
-          {project.collaboration && (
-            <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/92 px-2.5 py-1 text-[#f4eefa]">
-              {project.collaborationLogo && (
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#ffffff] p-0.5">
-                  <Image
-                    src={project.collaborationLogo}
-                    alt={project.collaboration}
-                    width={16}
-                    height={16}
-                    className="h-full w-full object-contain"
-                  />
-                </span>
-              )}
-              <span className="text-[11px] font-semibold">
-                {project.collaboration.includes('BRIN') ? tp.brinAlliance : project.collaboration}
-              </span>
-            </div>
+      {/* Card body */}
+      <div className="flex min-w-0 flex-1 flex-col p-5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <Badge variant={isDS ? 'lavender' : 'emerald'}>{categoryName}</Badge>
+          <span className="font-code text-xs text-[var(--rpg-ink-soft)]">{project.year}</span>
+        </div>
+
+        <h3
+          className={`font-display font-bold leading-snug text-[var(--rpg-ink)] ${
+            featured ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
+          }`}
+        >
+          {/* Its ::after covers the whole card, so a click anywhere opens the details */}
+          <button
+            type="button"
+            data-project-card={project.key}
+            onClick={() => onOpen(project.key)}
+            className="card-open text-left after:absolute after:inset-0 after:z-[1] after:content-[''] focus-visible:outline-none"
+          >
+            {project.title}
+          </button>
+        </h3>
+
+        <p
+          className={`mt-2 text-sm leading-relaxed text-[var(--rpg-ink-soft)] ${
+            featured ? 'line-clamp-4' : 'line-clamp-3'
+          }`}
+        >
+          {project.description}
+        </p>
+
+        {/* Tech tags */}
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {project.skills.slice(0, featured ? 6 : 4).map((skill) => (
+            <span
+              key={skill}
+              className="rpg-slot px-2 py-0.5 text-[11px] font-medium text-[var(--rpg-ink)]"
+            >
+              {skill}
+            </span>
+          ))}
+          {project.skills.length > (featured ? 6 : 4) && (
+            <span className="rounded-lg border border-[var(--rpg-border)] px-2 py-0.5 font-code text-[11px] text-[var(--rpg-ink-soft)]">
+              +{project.skills.length - (featured ? 6 : 4)}
+            </span>
           )}
         </div>
 
-        {/* Card body */}
-        <div className="flex min-w-0 flex-1 flex-col p-5">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <Badge variant={isDS ? 'lavender' : 'emerald'}>{categoryName}</Badge>
-            <span className="font-code text-xs text-[var(--rpg-ink-soft)]">{project.year}</span>
-          </div>
-
-          <h3
-            className={`font-display font-bold leading-snug text-[var(--rpg-ink)] ${
-              featured ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
-            }`}
-          >
-            {project.title}
-          </h3>
-
-          <p
-            className={`mt-2 text-sm leading-relaxed text-[var(--rpg-ink-soft)] ${
-              featured ? 'line-clamp-4' : 'line-clamp-3'
-            }`}
-          >
-            {project.description}
-          </p>
-
-          {/* Tech tags */}
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.skills.slice(0, featured ? 6 : 4).map((skill) => (
-              <span
-                key={skill}
-                className="rpg-slot px-2 py-0.5 text-[11px] font-medium text-[var(--rpg-ink)]"
-              >
-                {skill}
-              </span>
-            ))}
-            {project.skills.length > (featured ? 6 : 4) && (
-              <span className="rounded-lg border border-[var(--rpg-border)] px-2 py-0.5 font-code text-[11px] text-[var(--rpg-ink-soft)]">
-                +{project.skills.length - (featured ? 6 : 4)}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-            <DialogTrigger asChild>
-              <Button type="button" size="sm" onClick={() => markAsViewed(projectId)}>
-                <span>{tp.viewDetails}</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
-            </DialogTrigger>
-
+        {(project.link && !project.link.includes('github.com')) || videoDemo ? (
+          <div className="relative z-[2] mt-auto flex flex-wrap items-center gap-2 pt-5">
             {project.link && !project.link.includes('github.com') && (
               <Button asChild variant="outline" size="sm">
                 <a href={project.link} target="_blank" rel="noopener noreferrer">
@@ -1461,12 +1502,87 @@ function QuestCard({
               </Button>
             )}
           </div>
-        </div>
-      </article>
+        ) : (
+          <div className="mt-auto flex items-center gap-1.5 pt-5 font-code text-[11px] text-[var(--rpg-ink-soft)]">
+            <span>{tp.viewDetails}</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
 
-      {/* Project details modal */}
-      <DialogContent className="max-w-3xl">
-        <DialogHeader className="space-y-3">
+interface ProjectDialogProps {
+  projects: ResolvedProject[];
+  openKey: string | null;
+  onOpenKey: (key: string | null) => void;
+}
+
+/** One dialog for every project, with previous/next buttons and ← → keys. */
+function ProjectDialog({ projects, openKey, onOpenKey }: ProjectDialogProps) {
+  const t = useT();
+  const tp = t.projects;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const index = projects.findIndex((p) => p.key === openKey);
+  const total = projects.length;
+  // Keep showing the last project while the dialog animates closed
+  const lastProject = useRef<ResolvedProject | null>(null);
+  if (index >= 0) lastProject.current = projects[index];
+  const project = lastProject.current;
+
+  const go = (step: -1 | 1) => {
+    if (index < 0 || total < 2) return;
+    onOpenKey(projects[(index + step + total) % total].key);
+  };
+
+  // Start each project at the top of the dialog
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [openKey]);
+
+  if (!project) return null;
+
+  const videoDemo =
+    'videoDemo' in project && typeof project.videoDemo === 'string' ? project.videoDemo : undefined;
+  const isDS = project.category === 'data-science';
+  const categoryName = isDS ? t.category.ds : t.category.da;
+
+  return (
+    <Dialog open={index >= 0} onOpenChange={(open) => !open && onOpenKey(null)}>
+      <DialogContent
+        ref={contentRef}
+        className="max-w-3xl"
+        onKeyDown={(e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            go(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            go(1);
+          }
+        }}
+      >
+        {/* Previous / next */}
+        <div className="flex items-center gap-2 pr-12">
+          <Button type="button" variant="outline" size="sm" onClick={() => go(-1)} aria-label={tp.prev} disabled={total < 2}>
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <span className="min-w-[3.5rem] text-center font-code text-xs text-[var(--rpg-ink-soft)]" aria-live="polite">
+            <span className="sr-only">{tp.position(index + 1, total)}</span>
+            <span aria-hidden="true">
+              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
+          </span>
+          <Button type="button" variant="outline" size="sm" onClick={() => go(1)} aria-label={tp.next} disabled={total < 2}>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <span className="ml-1 hidden font-code text-[11px] text-[var(--rpg-ink-soft)] sm:inline">{tp.keyHint}</span>
+        </div>
+
+        <FadeSwap swapKey={project.key} from={{ opacity: 0, y: 8 }} className="grid gap-4">
+        <DialogHeader className="space-y-3 pr-0">
           <div className="relative overflow-hidden rounded-lg border border-[var(--rpg-border)] bg-[#0e0b1a]">
             <Image
               src={project.image}
@@ -1621,12 +1737,18 @@ function QuestCard({
             )}
           </div>
 
-          <DialogClose asChild>
-            <Button type="button" variant="outline" size="sm">
-              {tp.close}
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => go(-1)} disabled={total < 2}>
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{tp.prev}</span>
             </Button>
-          </DialogClose>
+            <Button type="button" size="sm" onClick={() => go(1)} disabled={total < 2}>
+              <span className="sr-only sm:not-sr-only">{tp.next}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
         </div>
+        </FadeSwap>
       </DialogContent>
     </Dialog>
   );

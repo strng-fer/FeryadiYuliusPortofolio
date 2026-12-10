@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { ActivePill } from '@/components/motion';
 import { useLang, useT } from '@/lib/i18n';
 import { LANGS } from '@/lib/i18n-core';
+import { handleArrowNav } from '@/lib/arrow-nav';
 
 /** Two-option switch between English and Bahasa Indonesia. Same frame as ThemeToggle. */
 export function LanguageToggle({ className = '' }: { className?: string }) {
@@ -15,6 +16,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
     <div
       role="group"
       aria-label={t.lang.switchTo}
+      onKeyDown={(e) => handleArrowNav(e, { selector: 'button', activate: true, loop: true })}
       className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-0.5 rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] p-0.5 ${className}`}
     >
       {LANGS.map((code) => {

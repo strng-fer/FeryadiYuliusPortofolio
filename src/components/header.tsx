@@ -12,6 +12,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
 import { LogoMark } from '@/components/logo-mark';
 import { projectKey, useT } from '@/lib/i18n';
+import { handleArrowNav } from '@/lib/arrow-nav';
 import type { UIStrings } from '@/lib/ui-strings';
 
 const SECTION_NAV: Array<{ key: keyof UIStrings['nav']; href: string; trackKey: 'projects' | 'publications' | null }> = [
@@ -65,6 +66,7 @@ export function Header() {
 
           <nav
             aria-label={t.nav.sectionsAria}
+            onKeyDown={(e) => handleArrowNav(e, { selector: 'a', loop: true })}
             className="hidden lg:flex items-center gap-0.5 rounded-xl border border-[var(--rpg-border)] bg-[var(--rpg-inset)] p-1"
           >
             {SECTION_NAV.map((item) => {
@@ -111,7 +113,11 @@ export function Header() {
                   {t.nav.sheetDescription}
                 </SheetDescription>
 
-                <nav aria-label={t.nav.mobileAria} className="mt-4 space-y-1.5">
+                <nav
+                  aria-label={t.nav.mobileAria}
+                  className="mt-4 space-y-1.5"
+                  onKeyDown={(e) => handleArrowNav(e, { selector: 'a', loop: true })}
+                >
                   {SECTION_NAV.map((item, idx) => {
                     const showNew = hasNewForSection(item.trackKey);
                     return (

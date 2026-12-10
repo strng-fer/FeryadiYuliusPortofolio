@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from 'react';
 import {
   AnimatePresence,
   MotionConfig,
@@ -54,10 +54,12 @@ export function Stagger({
   step = 0.06,
   onMount = false,
   as = 'div',
+  onKeyDown,
 }: {
   children: ReactNode;
   className?: string;
   step?: number;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
   /** Play on first render instead of on scroll (used in the hero). */
   onMount?: boolean;
   as?: 'div' | 'dl' | 'ul';
@@ -70,6 +72,7 @@ export function Stagger({
   return (
     <Comp
       className={className}
+      onKeyDown={onKeyDown}
       initial="hidden"
       {...trigger}
       variants={{ hidden: {}, visible: { transition: { staggerChildren: step } } }}

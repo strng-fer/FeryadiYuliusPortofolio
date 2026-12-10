@@ -117,6 +117,10 @@ const en = {
     watchDemo: 'Watch Video Demo',
     relatedLink: 'Related Link',
     close: 'Close',
+    prev: 'Previous project',
+    next: 'Next project',
+    position: (i: number, n: number) => `Project ${i} of ${n}`,
+    keyHint: 'Use ← → to browse',
   },
   skills: {
     eyebrow: 'Skills',
@@ -296,6 +300,10 @@ const id: UIStrings = {
     watchDemo: 'Tonton Video Demo',
     relatedLink: 'Tautan Terkait',
     close: 'Tutup',
+    prev: 'Proyek sebelumnya',
+    next: 'Proyek berikutnya',
+    position: (i: number, n: number) => `Proyek ${i} dari ${n}`,
+    keyHint: 'Pakai ← → untuk berpindah',
   },
   skills: {
     eyebrow: 'Keahlian',
