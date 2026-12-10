@@ -43,3 +43,6 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# banner renderer scratch output (PNGs + headless Edge profile)
+/scripts/project-banners/out/

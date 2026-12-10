@@ -1,0 +1,332 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Same font set as src/app/layout.tsx -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  /* Paper palette from DESIGN.md / globals.css */
+  :root {
+    --bg: #f5f6f3; --surface: #ffffff; --inset: #f0f2ee; --border: #e3e5e0;
+    --ink: #121417; --ink-soft: #55585c; --grid-line: rgba(18, 20, 23, 0.055);
+    --blue: #3b82f6; --violet: #8b5cf6; --coral: #fb7185; --teal: #14b8a6;
+    --amber: #f59e0b; --pink: #ec4899; --sky: #0ea5e9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1600px; height: 900px; overflow: hidden; position: relative;
+    background: var(--bg); color: var(--ink);
+    font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px; background-position: -4px -4px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+  }
+  .aurora { position: absolute; inset: -80px; filter: blur(70px); opacity: .5; }
+  .aurora i { position: absolute; border-radius: 50%; }
+
+  /* Center copy block: kept inside the middle ~780x480 so object-cover crops never cut it */
+  .copy {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 720px; text-align: center; display: flex; flex-direction: column; align-items: center;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(24,28,34,.05), 0 8px 24px -16px rgba(24,28,34,.18);
+    font: 500 16px/1 "JetBrains Mono", monospace; color: var(--ink-soft); letter-spacing: -0.01em;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent); }
+  .pill b { font-weight: 600; color: var(--tone-ink); }
+  h1 {
+    margin: 30px 0 0; font-weight: 600; letter-spacing: -0.045em; line-height: 1.04;
+    font-size: 76px; color: var(--ink); text-wrap: balance;
+  }
+  h1 em {
+    font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: -0.02em;
+    background: linear-gradient(100deg, var(--ga), var(--gb) 40%, var(--gc) 75%, var(--gd));
+    -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; white-space: nowrap;
+  }
+  .sub { margin: 22px 0 0; font-size: 23px; line-height: 1.4; color: var(--ink-soft); max-width: 680px; text-wrap: balance; }
+  .tags { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tag {
+    height: 36px; padding: 0 14px; display: inline-flex; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    font: 500 15px/1 "JetBrains Mono", monospace; color: var(--ink);
+  }
+
+  /* Side windows, same frame as the site's showcase window */
+  .panel {
+    position: absolute; width: 344px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(24,28,34,.05), 0 30px 60px -30px rgba(24,28,34,.30);
+  }
+  .panel.left { left: 58px; top: 214px; }
+  .panel.right { right: 58px; top: 176px; }
+  .bar { height: 42px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #dfe2dc; }
+  .bar span { margin-left: 8px; font: 500 13px/1 "JetBrains Mono", monospace; color: var(--ink-soft); }
+  .body { padding: 18px; }
+  .float {
+    position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 11px 15px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(24,28,34,.05), 0 18px 36px -20px rgba(24,28,34,.35);
+    font: 500 15px/1 "JetBrains Mono", monospace; color: var(--ink); white-space: nowrap;
+  }
+  .float .dot { width: 8px; height: 8px; }
+  .float.left { left: 30px; }
+  .float.right { right: 34px; }
+
+  /* Motif parts */
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { background: var(--inset); border-radius: 12px; padding: 14px 14px 12px; min-height: 104px; }
+  .kpi small { display: block; font: 500 11px/1.25 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-soft); }
+  .kpi strong { display: block; margin-top: 10px; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }
+  .kpi u { display: block; margin-top: 10px; height: 4px; border-radius: 4px; text-decoration: none; }
+  .chat { display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 86%; padding: 11px 13px; border-radius: 14px; font-size: 14.5px; line-height: 1.42; }
+  .msg.user { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--inset); color: var(--ink); border-bottom-left-radius: 4px; border-left: 3px solid var(--tone); }
+  .msg.bot .mono { font-size: 12px; color: var(--tone-ink); }
+  .input { margin-top: 4px; height: 40px; border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 12px; font-size: 13.5px; color: #9a9da1; }
+  .input i { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
+  .code { background: #0c0f13; border-radius: 12px; padding: 16px; font: 400 13.5px/1.75 "JetBrains Mono", monospace; color: #c9cdd2; white-space: pre; overflow: hidden; }
+  .code .p { color: var(--tone); } .code .ok { color: #5eead4; } .code .k { color: #a5b4fc; } .code .s { color: #fcd34d; } .code .c { color: #6b7178; }
+  .rows { display: flex; flex-direction: column; gap: 13px; }
+  .row-l { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 7px; }
+  .row-l span:last-child { font-family: "JetBrains Mono", monospace; color: var(--ink-soft); font-size: 12.5px; }
+  .track { height: 9px; border-radius: 9px; background: var(--inset); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 9px; }
+  .cap { margin-top: 12px; font: 500 11.5px/1.3 "JetBrains Mono", monospace; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .02em; }
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; font-size: 14.5px; background: var(--surface); }
+  .step .n { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 600 12px/1 "JetBrains Mono", monospace; color: #fff; }
+  .step small { margin-left: auto; font: 500 11.5px/1 "JetBrains Mono", monospace; color: var(--ink-soft); }
+  .link { width: 2px; height: 12px; margin-left: 24px; background: var(--border); }
+</style>
+</head>
+<body>
+  <div class="aurora" id="aurora"></div>
+  <div class="grid"></div>
+  <div class="panel left" id="left"></div>
+  <div class="panel right" id="right"></div>
+  <div class="copy">
+    <div class="pill"><span class="dot"></span><span id="label"></span></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="tags" id="tags"></div>
+  </div>
+  <div class="float left" id="floatL"></div>
+  <div class="float right" id="floatR"></div>
+
+<script src="banners.js"></script>
+<script>
+const C = { blue: '#3b82f6', violet: '#8b5cf6', coral: '#fb7185', teal: '#14b8a6', amber: '#f59e0b', pink: '#ec4899', sky: '#0ea5e9' };
+const INK = { blue: '#1d4ed8', violet: '#6d28d9', coral: '#be123c', teal: '#0f766e', amber: '#b45309', pink: '#be185d', sky: '#0369a1' };
+// Same tone gradients as .tone-* in globals.css
+const GRAD = {
+  blue: ['blue', 'sky', 'teal', 'teal'], violet: ['violet', 'pink', 'pink', 'coral'], coral: ['coral', 'amber', 'amber', 'amber'],
+  teal: ['teal', 'sky', 'blue', 'blue'], amber: ['amber', 'coral', 'pink', 'pink'], pink: ['pink', 'violet', 'blue', 'blue'],
+  sky: ['sky', 'violet', 'pink', 'pink'],
+};
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+let PAL = [];
+const W = 306; // panel body width
+
+const M = {
+  kpi: (d) => `<div class="kpis">${d.items.map((it, i) => `<div class="kpi"><small>${esc(it.label)}</small><strong>${esc(it.value)}</strong><u style="width:${it.bar ?? 60}%;background:${PAL[i % PAL.length]}"></u></div>`).join('')}</div>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`,
+
+  chat: (d) => `<div class="chat">${d.messages.map((m) => `<div class="msg ${m.from}">${m.cite ? `<div class="mono">${esc(m.cite)}</div>` : ''}${esc(m.text)}</div>`).join('')}<div class="input">${esc(d.placeholder || 'Ask a question')}<i></i></div></div>`,
+
+  code: (d) => `<div class="code">${d.lines.map((l) => typeof l === 'string' ? esc(l) : `<span class="${l[0]}">${esc(l[1])}</span>${l[2] ? esc(l[2]) : ''}`).join('\n')}</div>`,
+
+  hbars: (d) => `<div class="rows">${d.items.map((it, i) => `<div><div class="row-l"><span>${esc(it.label)}</span><span>${esc(it.display ?? '')}</span></div><div class="track"><i style="width:${it.value * 100}%;background:${PAL[i % PAL.length]}"></i></div></div>`).join('')}</div>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`,
+
+  flow: (d) => `<div class="flow">${d.steps.map((s, i) => `${i ? '<div class="link"></div>' : ''}<div class="step"><span class="n" style="background:${PAL[i % PAL.length]}">${i + 1}</span>${esc(s[0])}<small>${esc(s[1] || '')}</small></div>`).join('')}</div>`,
+
+  bars: (d) => {
+    const h = 230, n = d.values.length, gap = 14, bw = (W - gap * (n - 1)) / n;
+    const s2 = d.values2;
+    let g = '';
+    for (let y = 0; y <= 3; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * (h - 20) / 3}" y2="${10 + y * (h - 20) / 3}" stroke="#eceee9" stroke-dasharray="${y === 3 ? '0' : '4 5'}"/>`;
+    const bars = d.values.map((v, i) => {
+      const x = i * (bw + gap);
+      if (s2) {
+        const w2 = (bw - 4) / 2;
+        return `<rect x="${x}" y="${h - 10 - v * (h - 30)}" width="${w2}" height="${v * (h - 30)}" rx="5" fill="${PAL[0]}"/>
+                <rect x="${x + w2 + 4}" y="${h - 10 - s2[i] * (h - 30)}" width="${w2}" height="${s2[i] * (h - 30)}" rx="5" fill="${PAL[1]}"/>`;
+      }
+      return `<rect x="${x}" y="${h - 10 - v * (h - 30)}" width="${bw}" height="${v * (h - 30)}" rx="7" fill="${d.highlight === i ? PAL[0] : PAL[i % PAL.length]}" opacity="${d.highlight == null || d.highlight === i ? 1 : .45}"/>`;
+    }).join('');
+    const labels = (d.labels || []).map((l, i) => `<text x="${i * (bw + gap) + bw / 2}" y="${h + 12}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="#55585c">${esc(l)}</text>`).join('');
+    const legend = d.legend ? `<div class="row-l" style="justify-content:flex-start;gap:16px;margin:0 0 10px">${d.legend.map((t, i) => `<span style="display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:12px;color:#55585c"><i style="width:10px;height:10px;border-radius:3px;background:${PAL[i]}"></i>${esc(t)}</span>`).join('')}</div>` : '';
+    return `${legend}<svg width="${W}" height="${h + 20}">${g}${bars}${labels}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  line: (d) => {
+    const h = 220, pts = d.points, n = pts.length;
+    const xy = pts.map((v, i) => [8 + i * (W - 16) / (n - 1), 14 + (1 - v) * (h - 28)]);
+    const path = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    let g = '';
+    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${14 + y * (h - 28) / 4}" y2="${14 + y * (h - 28) / 4}" stroke="#eceee9" stroke-dasharray="4 5"/>`;
+    const mark = d.mark != null ? xy[d.mark] : xy[n - 1];
+    return `${d.title ? `<div class="row-l" style="margin-bottom:10px"><span>${esc(d.title)}</span><span>${esc(d.right || '')}</span></div>` : ''}
+      <svg width="${W}" height="${h}"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${PAL[0]}" stop-opacity=".28"/><stop offset="1" stop-color="${PAL[0]}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ls" x1="0" x2="1"><stop offset="0" stop-color="${PAL[0]}"/><stop offset="1" stop-color="${PAL[1]}"/></linearGradient></defs>
+      ${g}<path d="${path} L ${xy[n - 1][0]} ${h} L ${xy[0][0]} ${h} Z" fill="url(#lg)"/>
+      <path d="${path}" fill="none" stroke="url(#ls)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${mark[0]}" cy="${mark[1]}" r="7" fill="#fff" stroke="${PAL[1]}" stroke-width="3.5"/></svg>
+      ${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  nn: (d) => {
+    const h = 250, layers = d.layers, lx = (i) => 18 + i * (W - 36) / (layers.length - 1);
+    const ly = (n, j) => h / 2 + (j - (n - 1) / 2) * Math.min(48, (h - 30) / Math.max(1, n - 1));
+    let e = '', c = '';
+    layers.forEach((n, i) => {
+      for (let j = 0; j < n; j++) {
+        if (i < layers.length - 1) for (let k = 0; k < layers[i + 1]; k++) e += `<line x1="${lx(i)}" y1="${ly(n, j)}" x2="${lx(i + 1)}" y2="${ly(layers[i + 1], k)}" stroke="${PAL[i % PAL.length]}" stroke-opacity="${(j + k) % 3 ? .18 : .55}" stroke-width="${(j + k) % 3 ? 1.2 : 2}"/>`;
+        c += `<circle cx="${lx(i)}" cy="${ly(n, j)}" r="11" fill="#fff" stroke="${PAL[i % PAL.length]}" stroke-width="3"/>`;
+      }
+    });
+    const labels = (d.labels || []).map((l, i) => `<text x="${lx(i)}" y="${h + 14}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" fill="#55585c">${esc(l)}</text>`).join('');
+    return `<svg width="${W}" height="${h + 22}">${e}${c}${labels}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  network: (d) => {
+    const r = rng(d.seed || 7), h = 270, groups = d.groups || 3, nodes = [];
+    const centers = [[80, 80], [230, 90], [150, 200], [60, 210], [250, 215]].slice(0, groups);
+    centers.forEach((cc, gi) => { for (let k = 0; k < (d.per || 6); k++) nodes.push({ x: cc[0] + (r() - .5) * 110, y: cc[1] + (r() - .5) * 95, g: gi, s: k === 0 ? 11 : 5 + r() * 4 }); });
+    let e = '';
+    nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j > i) { const dd = Math.hypot(a.x - b.x, a.y - b.y); if ((a.g === b.g && dd < 75) || (a.g !== b.g && dd < 70 && r() < .5)) e += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${a.g === b.g ? PAL[a.g % PAL.length] : '#c9ccc6'}" stroke-opacity="${a.g === b.g ? .45 : .7}" stroke-width="1.5"/>`; } }));
+    const c = nodes.map((n) => `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.s.toFixed(1)}" fill="${PAL[n.g % PAL.length]}" stroke="#fff" stroke-width="2"/>`).join('');
+    return `<svg width="${W}" height="${h}">${e}${c}</svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  scatter: (d) => {
+    const r = rng(d.seed || 3), h = 260;
+    const centers = [[85, 80], [215, 105], [120, 195], [240, 210]].slice(0, d.groups || 3);
+    let g = '';
+    for (let y = 0; y <= 4; y++) g += `<line x1="0" x2="${W}" y1="${10 + y * 60}" y2="${10 + y * 60}" stroke="#eceee9" stroke-dasharray="4 5"/>`;
+    let c = '';
+    centers.forEach((cc, gi) => { for (let k = 0; k < 18; k++) { const a = r() * Math.PI * 2, m = Math.sqrt(r()) * 42; c += `<circle cx="${(cc[0] + Math.cos(a) * m * 1.2).toFixed(1)}" cy="${(cc[1] + Math.sin(a) * m).toFixed(1)}" r="5.5" fill="${PAL[gi % PAL.length]}" fill-opacity=".8"/>`; } });
+    const q = centers[d.query ?? 0];
+    return `<svg width="${W}" height="${h}">${g}${c}<circle cx="${q[0]}" cy="${q[1]}" r="48" fill="none" stroke="${PAL[0]}" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#121417" stroke="#fff" stroke-width="3"/></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  map: (d) => {
+    const r = rng(d.seed || 11), h = 270;
+    let roads = '';
+    for (let k = 0; k < 7; k++) { const y = r() * h, y2 = r() * h; roads += `<path d="M -10 ${y} C 100 ${y + 40} 200 ${y2 - 40} ${W + 10} ${y2}" stroke="#fff" stroke-width="${k % 3 ? 4 : 8}" fill="none"/>`; }
+    const heat = (d.heat || [[90, 90], [210, 160], [140, 210]]).map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${46 - i * 6}" fill="url(#hg${i % 3})"/>`).join('');
+    const pins = (d.pins || [[90, 90], [210, 160], [140, 210], [250, 70], [55, 200]]).map((p, i) => `<g transform="translate(${p[0]} ${p[1]})"><path d="M0 0 C -9 -13 -12 -18 -12 -24 A 12 12 0 1 1 12 -24 C 12 -18 9 -13 0 0 Z" fill="${PAL[i % PAL.length]}" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-24" r="4.5" fill="#fff"/></g>`).join('');
+    const defs = [0, 1, 2].map((i) => `<radialGradient id="hg${i}"><stop offset="0" stop-color="${PAL[i % PAL.length]}" stop-opacity=".45"/><stop offset="1" stop-color="${PAL[i % PAL.length]}" stop-opacity="0"/></radialGradient>`).join('');
+    return `<svg width="${W}" height="${h}" style="border-radius:12px;display:block"><defs>${defs}<clipPath id="mc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#mc)"><rect width="${W}" height="${h}" fill="#eef1ea"/><path d="M ${W * .62} -10 C ${W * .55} 80 ${W * .8} 150 ${W * .7} ${h + 10} L ${W + 10} ${h + 10} L ${W + 10} -10 Z" fill="#dbe9f3"/>${roads}${heat}${pins}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  queue: (d) => {
+    const h = 250;
+    const car = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="0" y="6" width="40" height="18" rx="6" fill="${c}"/><rect x="8" y="0" width="22" height="12" rx="4" fill="${c}" opacity=".7"/><circle cx="10" cy="25" r="4.5" fill="#121417"/><circle cx="30" cy="25" r="4.5" fill="#121417"/></g>`;
+    const lane = (y, n, c) => { let s = `<rect x="0" y="${y - 8}" width="${W}" height="46" rx="10" fill="#f0f2ee"/>`; for (let k = 0; k < n; k++) s += car(6 + k * 48, y, c); return s; };
+    const pump = (y, c) => `<g transform="translate(${W - 52} ${y - 14})"><rect width="38" height="56" rx="8" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="8" y="8" width="22" height="12" rx="3" fill="${c}" opacity=".35"/></g>`;
+    return `<svg width="${W}" height="${h}">
+      <text x="0" y="14" font-family="JetBrains Mono" font-size="12" fill="#55585c">λ arrivals</text><text x="${W}" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="12" fill="#55585c">μ service</text>
+      ${lane(42, 5, PAL[0])}${pump(42, PAL[0])}
+      ${lane(112, 4, PAL[1])}${pump(112, PAL[1])}
+      ${lane(182, 2, PAL[2])}${pump(182, PAL[2])}
+    </svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  // Abstract "photo" with detection boxes
+  detect: (d) => {
+    const h = 250;
+    const scenes = {
+      field: () => { const r = rng(5); let s = `<rect width="${W}" height="${h}" fill="#e7f0dc"/><rect y="${h * .62}" width="${W}" height="${h * .38}" fill="#d6e5c3"/>`; for (let k = 0; k < 14; k++) { const x = r() * W, y = 40 + r() * (h - 60); s += `<path d="M ${x} ${y} l -10 22 l 10 -8 l 10 8 Z" fill="#7fb069" opacity=".7"/>`; } return s; },
+      road: () => `<rect width="${W}" height="${h}" fill="#e4e5e2"/><path d="M ${W * .25} ${h} L ${W * .45} 0 L ${W * .55} 0 L ${W * .75} ${h} Z" fill="#c9cbc7"/><path d="M ${W * .5} 0 L ${W * .5} ${h}" stroke="#fff" stroke-width="4" stroke-dasharray="16 14"/>`,
+      sea: () => { let s = `<rect width="${W}" height="${h}" fill="#dbeefa"/>`; for (let k = 0; k < 6; k++) s += `<path d="M -10 ${30 + k * 40} q 25 -12 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0" fill="none" stroke="#b6dcf3" stroke-width="3"/>`; return s; },
+      label: () => `<rect width="${W}" height="${h}" fill="#f3ece3"/><rect x="${W * .2}" y="18" width="${W * .6}" height="${h - 36}" rx="6" fill="#fff" stroke="#d8d2c8"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="${W * .26}" y="${44 + k * 22}" width="${k === 0 ? W * .36 : W * .48}" height="${k === 0 ? 10 : 6}" rx="3" fill="${k === 0 ? '#121417' : '#cfd2cc'}"/>`).join('')}`,
+    };
+    const obj = (d.objects || []).map((o) => o.type === 'fruit'
+      ? `<g transform="translate(${o.x} ${o.y})"><path d="M ${o.w / 2} 4 l -10 -26 l 10 14 l 10 -14 Z" fill="#5e9a4b"/><ellipse cx="${o.w / 2}" cy="${o.h / 2 + 8}" rx="${o.w / 2 - 10}" ry="${o.h / 2 - 10}" fill="#f2b84b"/></g>`
+      : o.type === 'hole' ? `<ellipse cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2}" rx="${o.w / 2 - 6}" ry="${o.h / 2 - 6}" fill="#6b625a"/><ellipse cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2 - 3}" rx="${o.w / 2 - 14}" ry="${o.h / 2 - 14}" fill="#4a433d"/>`
+      : o.type === 'boat' ? `<g transform="translate(${o.x + 8} ${o.y + o.h * .3})"><path d="M 0 ${o.h * .35} L ${o.w - 16} ${o.h * .35} L ${o.w - 30} ${o.h * .6} L 14 ${o.h * .6} Z" fill="#334155"/><rect x="${o.w * .35}" y="0" width="${o.w * .25}" height="${o.h * .35}" fill="#f8fafc" stroke="#334155" stroke-width="2"/></g>`
+      : o.type === 'buoy' ? `<g transform="translate(${o.x + o.w / 2} ${o.y + o.h / 2})"><circle r="${o.w / 2 - 8}" fill="#fb7185"/><rect x="-${o.w / 2 - 8}" y="-3" width="${o.w - 16}" height="6" fill="#fff"/></g>` : '').join('');
+    const boxes = d.boxes.map((b, i) => { const c = PAL[i % PAL.length]; const tw = b.label.length * 7.6 + 14; return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2.5"/><rect x="${b.x - 1.25}" y="${b.y - 22}" width="${tw}" height="22" rx="4" fill="${c}"/><text x="${b.x + 6}" y="${b.y - 7}" font-family="JetBrains Mono" font-size="12.5" font-weight="500" fill="#fff">${esc(b.label)}</text>`; }).join('');
+    return `<svg width="${W}" height="${h}" style="display:block"><defs><clipPath id="dc"><rect width="${W}" height="${h}" rx="12"/></clipPath></defs><g clip-path="url(#dc)">${scenes[d.scene]()}${obj}${boxes}</g></svg>${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+
+  // Image tile + class probabilities
+  classify: (d) => {
+    const r = rng(d.seed || 9), s = 120;
+    const tile = (kind) => {
+      if (kind === 'batik') { let p = ''; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) p += `<g transform="translate(${15 + i * 30} ${15 + j * 30})"><circle r="11" fill="none" stroke="#7c2d12" stroke-width="2.5"/><path d="M -11 0 Q 0 -6 11 0 Q 0 6 -11 0" fill="#b45309"/></g>`; return `<rect width="${s}" height="${s}" fill="#fdf0d5"/>${p}`; }
+      if (kind === 'plankton') { let p = `<rect width="${s}" height="${s}" fill="#e6f4f1"/>`; for (let k = 0; k < 5; k++) { const x = 20 + r() * 80, y = 20 + r() * 80; p += `<ellipse cx="${x}" cy="${y}" rx="${8 + r() * 14}" ry="${5 + r() * 6}" transform="rotate(${r() * 180} ${x} ${y})" fill="none" stroke="#0f766e" stroke-width="2.5"/>`; } return p; }
+      let p = `<rect width="${s}" height="${s}" fill="#f8ecd9"/>`; for (let k = 0; k < 7; k++) { const x = 18 + r() * 84, y = 18 + r() * 84; p += `<ellipse cx="${x}" cy="${y}" rx="${10 + r() * 10}" ry="${4 + r() * 5}" transform="rotate(${r() * 180} ${x} ${y})" fill="${['#b45309', '#92400e', '#d97706', '#a16207'][k % 4]}"/>`; } return p;
+    };
+    return `<div style="display:flex;gap:14px;align-items:flex-start">
+        <svg width="${s}" height="${s}" style="border-radius:12px;flex:none"><defs><clipPath id="cc"><rect width="${s}" height="${s}" rx="12"/></clipPath></defs><g clip-path="url(#cc)">${tile(d.tile)}</g><rect x="1.5" y="1.5" width="${s - 3}" height="${s - 3}" rx="11" fill="none" stroke="${PAL[0]}" stroke-width="3"/></svg>
+        <div style="flex:1;font-size:13px;color:#55585c;line-height:1.45"><div class="mono" style="font-size:11.5px;text-transform:uppercase">${esc(d.inputLabel || 'input')}</div><div style="margin-top:6px;color:#121417;font-weight:500;font-size:15px">${esc(d.prediction)}</div></div>
+      </div>
+      <div class="rows" style="margin-top:18px">${d.probs.map((p, i) => `<div><div class="row-l"><span>${esc(p[0])}</span><span></span></div><div class="track"><i style="width:${p[1] * 100}%;background:${i === 0 ? PAL[0] : '#cfd2cc'}"></i></div></div>`).join('')}</div>
+      ${d.caption ? `<div class="cap">${esc(d.caption)}</div>` : ''}`;
+  },
+};
+
+function panel(el, spec) {
+  if (!spec) { el.remove(); return; }
+  el.innerHTML = `<div class="bar"><i></i><i></i><i></i><span>${esc(spec.file)}</span></div><div class="body">${M[spec.type](spec)}</div>`;
+}
+function float(el, spec) {
+  if (!spec) { el.remove(); return; }
+  el.innerHTML = `<span class="dot"></span>${esc(spec)}`;
+}
+
+const id = new URLSearchParams(location.search).get('id');
+const b = BANNERS.find((x) => x.id === id) || BANNERS[0];
+const tone = b.tone;
+PAL = (b.palette || GRAD[tone].filter((v, i, a) => a.indexOf(v) === i).concat(['violet', 'amber'])).map((k) => C[k]);
+const root = document.documentElement.style;
+root.setProperty('--tone', C[tone]); root.setProperty('--tone-ink', INK[tone]);
+GRAD[tone].forEach((k, i) => root.setProperty('--g' + 'abcd'[i], C[k]));
+
+document.getElementById('aurora').innerHTML = [
+  [6, 18, 520, 520, GRAD[tone][0]], [30, 38, 460, 360, GRAD[tone][1]], [56, 30, 460, 360, GRAD[tone][2]], [74, 16, 560, 560, GRAD[tone][3] === GRAD[tone][0] ? 'violet' : GRAD[tone][3]],
+].map(([l, t, w, h, k]) => `<i style="left:${l}%;top:${t}%;width:${w}px;height:${h}px;background:${C[k]};opacity:${k === GRAD[tone][0] ? .55 : .35}"></i>`).join('');
+
+document.getElementById('label').innerHTML = `<b>${esc(b.label[0])}</b> · ${esc(b.label[1])}`;
+document.getElementById('title').innerHTML = b.title; // trusted local config; may contain <em>
+document.getElementById('sub').textContent = b.sub;
+document.getElementById('tags').innerHTML = b.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+panel(document.getElementById('left'), b.left);
+panel(document.getElementById('right'), b.right);
+float(document.getElementById('floatL'), b.floatLeft);
+float(document.getElementById('floatR'), b.floatRight);
+
+// Shrink the title until it fits in two lines
+document.fonts.ready.then(() => {
+  const h1 = document.getElementById('title');
+  let size = 76;
+  while (size > 44 && (h1.getBoundingClientRect().height > size * 1.04 * 2 + 6 || h1.scrollWidth > h1.clientWidth + 1)) { size -= 2; h1.style.fontSize = size + 'px'; }
+  document.body.dataset.ready = '1';
+  // Center the side windows vertically (left a bit lower, right a bit higher) and pin the chips to them
+  const place = (pid, fid, offset, chipAtTop) => {
+    const p = document.getElementById(pid), f = document.getElementById(fid);
+    if (!p.isConnected) return;
+    const top = Math.round(450 - p.offsetHeight / 2 + offset);
+    p.style.top = top + 'px';
+    if (f.isConnected) f.style.top = (chipAtTop ? top - 26 : top + p.offsetHeight - 22) + 'px';
+  };
+  place('left', 'floatL', 34, false);
+  place('right', 'floatR', -34, true);
+});
+</script>
+</body>
+</html>

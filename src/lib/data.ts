@@ -237,7 +237,7 @@ export const PROJECTS_DATA: {
             title: "Supply Chain Intelligence Copilot",
             category: "data-analytics",
             description: "Supply chain operations dashboard and SQL-backed copilot built for a fictional Indonesian FMCG distributor (Nusantara Distribusi Pangan, 100% synthetic demo data across 7 warehouses, 20 SKUs, 10 suppliers, and 300 shipments). Seven PostgreSQL analytics views define OTIF, fill rate, delay rate, supplier OTD and in-full, 7-day stockout risk, and inventory value once, so the dashboards, weekly PDF/Markdown/CSV reports, and LangGraph copilot report identical numbers. Copilot responses separate code-computed facts, cited SOP sections, labeled hypotheses, and data limitations, while every recommendation stays inside a four-role human approval workflow with an audit trail.",
-            image: "/images/supply-chain-intelligence-copilot.webp",
+            image: "/images/projects/supply-chain-copilot.webp",
             dataAiHint: "supply chain analytics dashboard and sql copilot",
             skills: ["PostgreSQL", "SQL Analytics", "Python", "FastAPI", "LangGraph", "Next.js", "pgvector", "RAG", "Text-to-SQL", "TypeScript", "Docker", "pytest", "Playwright"],
             keyFeatures: [
@@ -259,7 +259,7 @@ export const PROJECTS_DATA: {
             title: "MPL ID Season 18: Scraper, Dataset & Power BI Dashboard",
             category: "data-analytics",
             description: "Pipeline data end-to-end untuk MPL Indonesia (Mobile Legends: Bang Bang Professional League). Situs id-mpl.com tidak menyediakan API, export, maupun arsip musim, sehingga halaman publiknya di-scrape dan diubah menjadi 21 tabel CSV yang rapi dan teruji (80 match, 215 game, 2.150 baris box score, 91 pemain, 133 hero). Data dipublikasikan di Kaggle (CC BY 4.0) lalu divisualisasikan dalam dashboard Power BI interaktif lima halaman dan laporan analisis 19 slide.",
-            image: "/images/mpl-analisis.webp",
+            image: "/images/projects/mpl-season-18.webp",
             dataAiHint: "mpl esports power bi dashboard",
             skills: ["Python", "Web Scraping", "Data Engineering", "Power BI", "DAX", "Power Query", "Data Modeling", "pytest", "Data Storytelling"],
             keyFeatures: [
@@ -279,10 +279,54 @@ export const PROJECTS_DATA: {
             relatedUrl1: "https://github.com/strng-fer/MPLAnalisis"
         },
         {
+            title: "Nutrition Facts AI — Extraction & Reconstruction",
+            category: "data-science",
+            description: "Aplikasi AI cerdas untuk mengekstrak Informasi Nilai Gizi (Nutrition Facts) dari gambar kemasan produk makanan atau minuman. Sistem ini secara otomatis memproses gambar mentah menjadi data JSON terstruktur yang siap digunakan, berjalan secara lokal menggunakan FastAPI yang melayani antarmuka web interaktif (Web UI) sekaligus REST API.",
+            image: "/images/projects/nutrition-facts.webp",
+            dataAiHint: "nutrition facts analyzer",
+            skills: ["Python", "FastAPI", "YOLOv8", "Roboflow", "PaddleOCR", "EasyOCR", "Google Gemini Flash", "OpenCV", "Pillow"],
+            keyFeatures: [
+                "Deteksi Area: Menggunakan model YOLOv8 (via Roboflow) untuk mengidentifikasi dan menandai bounding box tabel nutrisi pada kemasan",
+                "Crop & Normalisasi Citra: Menggunakan OpenCV dan Pillow untuk memotong area tabel secara otomatis dan melakukan preprocessing (grayscale, upscale, threshold) agar mudah dibaca",
+                "Pembacaan Teks (OCR): Menggunakan PaddleOCR sebagai mesin utama dan EasyOCR sebagai fallback untuk mengekstrak karakter teks dari gambar",
+                "Rekonstruksi Data (LLM): Menggunakan Google Gemini Flash untuk memperbaiki typo hasil OCR dan menyusunnya ulang ke dalam format JSON yang terstandarisasi",
+                "Web UI Interaktif & REST API: Berjalan secara lokal menggunakan FastAPI yang menyediakan antarmuka web ramah pengguna sekaligus REST API untuk integrasi sistem",
+                "Kode Sumber & Instalasi: Dokumentasi lengkap dan repositori terbuka untuk memudahkan pengujian dan deployment mandiri"
+            ],
+            techStack: ["Python", "FastAPI", "YOLOv8", "Roboflow", "PaddleOCR", "EasyOCR", "Google Gemini Flash", "OpenCV", "Pillow"],
+            focus: ["Computer Vision", "Object Detection", "Optical Character Recognition (OCR)", "LLM Data Reconstruction", "Multimodal AI", "Information Extraction"],
+            year: "Current project",
+            collaborators: ["Feryadi Yulius"],
+            link: "https://github.com/strng-fer/nutrition-facts-analyzer",
+            videoDemo: "https://youtu.be/s_bRi3-MFhY"
+        },
+        {
+            title: "Evaluation Faster R-CNN & YOLO for Belitung Coastal Waters",
+            category: "data-science",
+            description: "Bachelor thesis conducted in research collaboration with Badan Riset dan Inovasi Nasional (BRIN), evaluating Faster R-CNN and YOLO for object detection on coastal water imagery. The work compares accuracy and inference speed through preprocessing, augmentation, fine-tuning, and evaluation using mAP, precision, recall, and F1-score.",
+            image: "/images/projects/frcnn-vs-yolo.webp",
+            dataAiHint: "coastal object detection",
+            skills: ["Python", "Faster R-CNN", "YOLO", "PyTorch", "Model Evaluation"],
+            keyFeatures: [
+                "Research collaboration with Badan Riset dan Inovasi Nasional (BRIN)",
+                "Comparative evaluation of Faster R-CNN and YOLO for coastal water imagery",
+                "Preprocessing, augmentation, and model fine-tuning",
+                "Accuracy and inference-speed comparison",
+                "Evaluation with mAP, precision, recall, and F1-score",
+            ],
+            techStack: ["Python", "PyTorch", "Faster R-CNN", "YOLO", "Data Augmentation"],
+            focus: ["Object Detection", "Deep Learning", "Model Evaluation", "Coastal Monitoring", "BRIN Research Collaboration"],
+            year: "Bachelor thesis",
+            collaborators: ["Feryadi Yulius", "Ahmad Luky Ramdani, S.Kom, M.Kom", "Prof. Dr. Esa Prakasa, S.T, M.T"],
+            collaboration: "Badan Riset dan Inovasi Nasional (BRIN)",
+            collaborationLogo: "/images/logo-brin.png",
+            link: "https://repository.itera.ac.id/depan/submission/SB2610070013"
+        },
+        {
             title: "AI Portfolio Architect: Autonomous Blueprint & System Generator",
             category: "data-science",
             description: "Sistem orkestrasi AI Agent otonom berbasis CLI (Claude Code, OpenCode, Codex) yang menganalisis iklan lowongan kerja nyata, memetakan kesenjangan kompetensi (skill gaps), mengekstraksi referensi mutakhir dari GitHub dan ArXiv, lalu merancang Blueprint Proyek Portofolio berstandar produksi. Dilengkapi diagram arsitektur Mermaid otomatis, evaluasi kualitas bertingkat dengan persona Staff Engineer (Anti-CRUD rule & Google XYZ formula), serta kompilasi dokumen konseptual PDF.",
-            image: "/images/ai-portfolio-architect.webp",
+            image: "/images/projects/ai-portfolio-architect.webp",
             dataAiHint: "ai portfolio architect autonomous agent blueprint generator",
             skills: ["AI Agents", "Python", "JobSpy", "Prompt Engineering", "Mermaid.js", "Puppeteer", "ArXiv API", "GitHub API", "Information Extraction", "LLM Workflows"],
             keyFeatures: [
@@ -305,7 +349,7 @@ export const PROJECTS_DATA: {
             title: "NeuralLens: Platform Edukasi & Simulasi Interaktif Machine Learning & CNN",
             category: "data-science",
             description: "Platform edukasi dan simulasi interaktif berbasis web untuk memvisualisasikan konsep Machine Learning hingga Deep Learning secara 100% client-side di dalam peramban web. Menjembatani jurang antara teori matematika kalkulus/aljabar linier yang abstrak dan pustaka tingkat tinggi (PyTorch/TensorFlow) melalui manipulasi parameter real-time dengan kecepatan 60 FPS tanpa memerlukan instalasi Python maupun server backend.",
-            image: "/images/neurallens.webp",
+            image: "/images/projects/neurallens.webp",
             dataAiHint: "neurallens machine learning cnn simulation",
             skills: ["Next.js", "React 19", "TypeScript", "Tailwind CSS v4", "Zustand", "KaTeX", "Framer Motion", "Machine Learning", "Deep Learning", "CNN"],
             keyFeatures: [
@@ -326,32 +370,10 @@ export const PROJECTS_DATA: {
             relatedUrl1: "https://github.com/strng-fer/neurallens"
         },
         {
-            title: "Nutrition Facts AI — Extraction & Reconstruction",
-            category: "data-science",
-            description: "Aplikasi AI cerdas untuk mengekstrak Informasi Nilai Gizi (Nutrition Facts) dari gambar kemasan produk makanan atau minuman. Sistem ini secara otomatis memproses gambar mentah menjadi data JSON terstruktur yang siap digunakan, berjalan secara lokal menggunakan FastAPI yang melayani antarmuka web interaktif (Web UI) sekaligus REST API.",
-            image: "/images/Nutrition_Fact.webp",
-            dataAiHint: "nutrition facts analyzer",
-            skills: ["Python", "FastAPI", "YOLOv8", "Roboflow", "PaddleOCR", "EasyOCR", "Google Gemini Flash", "OpenCV", "Pillow"],
-            keyFeatures: [
-                "Deteksi Area: Menggunakan model YOLOv8 (via Roboflow) untuk mengidentifikasi dan menandai bounding box tabel nutrisi pada kemasan",
-                "Crop & Normalisasi Citra: Menggunakan OpenCV dan Pillow untuk memotong area tabel secara otomatis dan melakukan preprocessing (grayscale, upscale, threshold) agar mudah dibaca",
-                "Pembacaan Teks (OCR): Menggunakan PaddleOCR sebagai mesin utama dan EasyOCR sebagai fallback untuk mengekstrak karakter teks dari gambar",
-                "Rekonstruksi Data (LLM): Menggunakan Google Gemini Flash untuk memperbaiki typo hasil OCR dan menyusunnya ulang ke dalam format JSON yang terstandarisasi",
-                "Web UI Interaktif & REST API: Berjalan secara lokal menggunakan FastAPI yang menyediakan antarmuka web ramah pengguna sekaligus REST API untuk integrasi sistem",
-                "Kode Sumber & Instalasi: Dokumentasi lengkap dan repositori terbuka untuk memudahkan pengujian dan deployment mandiri"
-            ],
-            techStack: ["Python", "FastAPI", "YOLOv8", "Roboflow", "PaddleOCR", "EasyOCR", "Google Gemini Flash", "OpenCV", "Pillow"],
-            focus: ["Computer Vision", "Object Detection", "Optical Character Recognition (OCR)", "LLM Data Reconstruction", "Multimodal AI", "Information Extraction"],
-            year: "Current project",
-            collaborators: ["Feryadi Yulius"],
-            link: "https://github.com/strng-fer/nutrition-facts-analyzer",
-            videoDemo: "https://youtu.be/s_bRi3-MFhY"
-        },
-        {
             title: "Pineapple Detection & Monitoring System",
             category: "data-science",
             description: "A computer vision project for detecting and monitoring pineapple plants and fruits from images and videos. The system explores object detection, confidence visualization, and a pipeline for future tracking and counting in precision agriculture.",
-            image: "/images/pineapple.webp",
+            image: "/images/projects/pineapple-detection.webp",
             dataAiHint: "pineapple detection",
             skills: ["Python", "PyTorch", "YOLO", "OpenCV", "Computer Vision"],
             keyFeatures: [
@@ -368,32 +390,10 @@ export const PROJECTS_DATA: {
             link: "https://github.com/strng-fer/pineappleDetection"
         },
         {
-            title: "Evaluation Faster R-CNN & YOLO for Belitung Coastal Waters",
-            category: "data-science",
-            description: "Bachelor thesis conducted in research collaboration with Badan Riset dan Inovasi Nasional (BRIN), evaluating Faster R-CNN and YOLO for object detection on coastal water imagery. The work compares accuracy and inference speed through preprocessing, augmentation, fine-tuning, and evaluation using mAP, precision, recall, and F1-score.",
-            image: "/images/frcnn.webp",
-            dataAiHint: "coastal object detection",
-            skills: ["Python", "Faster R-CNN", "YOLO", "PyTorch", "Model Evaluation"],
-            keyFeatures: [
-                "Research collaboration with Badan Riset dan Inovasi Nasional (BRIN)",
-                "Comparative evaluation of Faster R-CNN and YOLO for coastal water imagery",
-                "Preprocessing, augmentation, and model fine-tuning",
-                "Accuracy and inference-speed comparison",
-                "Evaluation with mAP, precision, recall, and F1-score",
-            ],
-            techStack: ["Python", "PyTorch", "Faster R-CNN", "YOLO", "Data Augmentation"],
-            focus: ["Object Detection", "Deep Learning", "Model Evaluation", "Coastal Monitoring", "BRIN Research Collaboration"],
-            year: "Bachelor thesis",
-            collaborators: ["Feryadi Yulius", "Ahmad Luky Ramdani, S.Kom, M.Kom", "Prof. Dr. Esa Prakasa, S.T, M.T"],
-            collaboration: "Badan Riset dan Inovasi Nasional (BRIN)",
-            collaborationLogo: "/images/logo-brin.png",
-            link: "https://repository.itera.ac.id/depan/submission/SB2610070013"
-        },
-        {
             title: "Pothole Detection — Road Infrastructure Monitoring",
             category: "data-science",
             description: "A YOLOv8 computer vision model for real-time pothole detection and spatial localization to support road maintenance planning. The project achieved Precision 0.831 and mAP@50 0.774.",
-            image: "/images/pothole.webp",
+            image: "/images/projects/pothole-detection.webp",
             dataAiHint: "pothole detection",
             skills: ["Python", "YOLOv8", "OpenCV", "Infrastructure Monitoring"],
             keyFeatures: [
@@ -412,7 +412,7 @@ export const PROJECTS_DATA: {
             title: "Phytoplankton Classification from Belitung Coastal Waters",
             category: "data-science",
             description: "Processed 236 images across 26 phytoplankton classes, expanded the dataset to over 10,000 images using nine augmentation techniques, and evaluated 13 CNN architecture variants. The work was deployed as a website and Android app, PlanktoScan, with BRIN copyright registration.",
-            image: "/images/classification.webp",
+            image: "/images/projects/phytoplankton-classification.webp",
             dataAiHint: "phytoplankton classification",
             skills: ["Python", "CNN", "Android", "Web Development", "Deep Learning"],
             keyFeatures: [
@@ -435,7 +435,7 @@ export const PROJECTS_DATA: {
             title: "Queue System Analysis for Car Refueling Lanes",
             category: "data-analytics",
             description: "A quantitative study of vehicle queues at gas stations near Institut Teknologi Sumatera using M/M/1 and M/M/s queuing theory. The analysis identified peak congestion at ρ = 1.14 and recommended adding one server during rush hours.",
-            image: "/images/queueanalisis.webp",
+            image: "/images/projects/queue-analysis.webp",
             dataAiHint: "queue analysis",
             skills: ["Quantitative Analysis", "Queuing Theory", "Statistical Analysis", "Process Optimization"],
             keyFeatures: [
@@ -453,7 +453,7 @@ export const PROJECTS_DATA: {
             title: "Outfit Recommendation Chatbot using NVIDIA",
             category: "data-science",
             description: "A personalized outfit recommendation system using Retrieval-Augmented Generation with NVIDIA Llama-3.1 Nemotron Nano 8B. It uses FAISS similarity search and prompt engineering to create context-aware stylist responses.",
-            image: "/images/queuesystem.webp",
+            image: "/images/projects/outfit-chatbot.webp",
             dataAiHint: "outfit recommendation chatbot",
             skills: ["Python", "Llama-3.1", "RAG", "FAISS", "NVIDIA API", "NLP"],
             keyFeatures: [
@@ -472,7 +472,7 @@ export const PROJECTS_DATA: {
             title: "Unsupervised LinkedIn Company Profile Embedding",
             category: "data-science",
             description: "An LSTM autoencoder that generates text embeddings from company profiles for similarity search. The work evaluates semantic similarity through embedding analysis and PCA/t-SNE visualization.",
-            image: "/images/outfitrecomendation.webp",
+            image: "/images/projects/company-embeddings.webp",
             dataAiHint: "company profile embeddings",
             skills: ["Python", "LSTM", "Autoencoder", "NLP", "Similarity Search"],
             keyFeatures: [
@@ -492,7 +492,7 @@ export const PROJECTS_DATA: {
             title: "Infographic: Exploring Rice Production in Indonesia",
             category: "data-analytics",
             description: "An infographic titled “From Fields to Distribution” that uses harvest area, average grain prices, and total production data to highlight geographical inequalities in Indonesian food security. Submitted to the 2025 Gammafest IPB Statistical Visualization Competition.",
-            image: "/images/riceproduction.webp",
+            image: "/images/projects/rice-production.webp",
             dataAiHint: "rice production infographic",
             skills: ["Data Visualization", "Graphic Design", "Statistical Analysis", "Storytelling"],
             keyFeatures: [
@@ -511,7 +511,7 @@ export const PROJECTS_DATA: {
             title: "Toy Store KPI Analysis with Power BI Dashboard",
             category: "data-analytics",
             description: "A business intelligence dashboard for Maven Toys that tracks total orders, revenue, profit, product-category trends, and revenue growth for interactive management analysis.",
-            image: "/images/toy.webp",
+            image: "/images/projects/toy-store-kpi.webp",
             dataAiHint: "toy store dashboard",
             skills: ["Power BI", "Data Analytics", "KPI Dashboarding"],
             keyFeatures: [
@@ -529,7 +529,7 @@ export const PROJECTS_DATA: {
             title: "Spices Detection with Streamlit",
             category: "data-science",
             description: "An AI-powered platform that identifies 31 varieties of Indonesian spices through image analysis. The Streamlit app reaches up to 83% prediction accuracy and supports cultural and culinary education.",
-            image: "/images/spices.webp",
+            image: "/images/projects/spices-detection.webp",
             dataAiHint: "indonesian spices",
             skills: ["Python", "Deep Learning", "Streamlit", "Computer Vision"],
             keyFeatures: [
@@ -549,7 +549,7 @@ export const PROJECTS_DATA: {
             title: "Know Your Batik Website with Streamlit",
             category: "data-science",
             description: "An interactive website that detects batik types from uploaded images. It applies image processing for pattern recognition and supports digital cultural preservation and public education.",
-            image: "/images/batik.webp",
+            image: "/images/projects/know-your-batik.webp",
             dataAiHint: "batik pattern",
             skills: ["Python", "Deep Learning", "Streamlit", "Computer Vision"],
             keyFeatures: [
@@ -569,7 +569,7 @@ export const PROJECTS_DATA: {
             title: "Gowalla Dataset Exploratory",
             category: "data-analytics",
             description: "The Gowalla dataset provides us with the opportunity to explore the \"Social Map and Travel Ecosystem of Gowalla Users\" prior to June 1, 2011. This dataset offers a comprehensive overview of user behavior, location preferences, and social patterns on the Gowalla platform. By analyzing this data, we can map the geographic distribution of check-ins, identify peak user activity times, analyze friendship networks, and study user profiles. Interactive maps will display popular locations, such as restaurants or entertainment venues, across different regions. Heatmaps and histograms will help us identify busy check-in times. Social network analysis will reveal communities of users who frequently connect as friends and visit the same locations, highlighting the influence of social ties on check-in behavior. Finally, user profile visualizations will help identify the most active users and their favorite frequently visited locations.",
-            image: "/images/gowalla.webp",
+            image: "/images/projects/gowalla-checkins.webp",
             dataAiHint: "gowalla dataset exploratory",
             skills: ["Exploratory Data Analysis", "Geospatial Analysis", "Social Network Analysis", "Data Visualization", "Python"],
             keyFeatures: [
