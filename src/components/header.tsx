@@ -9,6 +9,7 @@ import { PROJECTS_DATA, PUBLICATIONS_DATA } from '@/lib/data';
 import { RetroNavBadge } from '@/components/ui/retro-nav-badge';
 import { useViewedItems } from '@/hooks/use-viewed-items';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { LogoMark } from '@/components/logo-mark';
 
 const SECTION_NAV = [
   { name: 'About', href: '#about', trackKey: null },
@@ -23,12 +24,7 @@ const SECTION_NAV = [
 export function Logo() {
   return (
     <span className="flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--rpg-gold-fill)] font-serif text-[15px] font-semibold italic text-[var(--brand)]"
-      >
-        fy
-      </span>
+      <LogoMark className="h-7 w-7 shrink-0" />
       <span className="text-[17px] font-semibold tracking-tight text-[var(--rpg-ink)]">
         Feryadi Yulius
       </span>

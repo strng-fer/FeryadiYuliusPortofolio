@@ -235,7 +235,6 @@ export default function Home() {
     heroProject && 'link' in heroProject && typeof heroProject.link === 'string' && heroProject.link
       ? heroProject.link
       : undefined;
-  const heroTools = SKILLS_DATA.skills.filter((s) => s.logo).slice(0, 6);
 
   return (
     <div className="relative min-h-screen text-[var(--rpg-ink)] font-body">
@@ -244,6 +243,7 @@ export default function Home() {
       <main id="main-content" className="relative">
         {/* Hero: centered statement, contact strip, then a framed project showcase over a warm horizon arc */}
         <section id="hero" className="relative overflow-hidden">
+          <div aria-hidden="true" className="bg-hero-image pointer-events-none absolute inset-0" />
           <div aria-hidden="true" className="bg-hero-grid pointer-events-none absolute inset-0" />
 
           <div className="relative mx-auto max-w-[1240px] px-4 pt-14 text-center sm:px-6 md:pt-20 lg:px-8">
@@ -312,25 +312,6 @@ export default function Home() {
               </Button>
             </div>
 
-            <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-[13px] text-[var(--rpg-ink-soft)]">
-              <span className="mr-1 font-code text-xs">my stack</span>
-              {heroTools.map((tool) => (
-                <span
-                  key={tool.name}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--rpg-border)] bg-[var(--rpg-surface)]/80 px-2.5 py-1 text-[var(--rpg-ink)]"
-                >
-                  <Image
-                    src={tool.logo}
-                    alt=""
-                    width={16}
-                    height={16}
-                    unoptimized
-                    className="h-4 w-4 object-contain"
-                  />
-                  {tool.name}
-                </span>
-              ))}
-            </div>
           </div>
 
           {/* Showcase window */}
@@ -472,7 +453,7 @@ export default function Home() {
 
         {/* Main Content Container */}
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          {/* Chapter I: Character & Origin */}
+          {/* About */}
           <SectionWrapper
             id="about"
             index="01"
@@ -510,7 +491,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Academic Guilds (Education) */}
+                {/* Education */}
                 <div id="education" className="scroll-mt-24 space-y-3">
                   <h3 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
                     Education
@@ -551,7 +532,7 @@ export default function Home() {
                   Core focus areas
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
-                  Primary engineering and analytical disciplines applied across production and research quests.
+                  Primary engineering and analytical disciplines applied across production and research projects.
                 </p>
                 <div className="mt-4 space-y-3">
                   {ABOUT_DATA.stats.map((stat, idx) => (
@@ -575,7 +556,7 @@ export default function Home() {
             </div>
           </SectionWrapper>
 
-          {/* Chapter II: Explorable World Map (Experience) */}
+          {/* Experience */}
           <SectionWrapper
             id="experience"
             index="02"
@@ -586,7 +567,7 @@ export default function Home() {
             <ExperienceJourneyMap />
           </SectionWrapper>
 
-          {/* Chapter III: Quest Log & Inventory (Projects) */}
+          {/* Projects */}
           <SectionWrapper
             id="projects"
             index="03"
@@ -595,16 +576,16 @@ export default function Home() {
             description={PROJECTS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {filteredProjects.length} Quests
+                {filteredProjects.length} Projects
               </span>
             }
           >
             <div className="space-y-6">
-              {/* Filter Tabs + Inline Quest Search */}
+              {/* Filter tabs + inline project search */}
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div
                   role="tablist"
-                  aria-label="Filter quests by domain"
+                  aria-label="Filter projects by domain"
                   className="flex flex-wrap gap-2"
                 >
                   {PROJECT_CATEGORIES.map((cat) => {
@@ -638,21 +619,21 @@ export default function Home() {
                     aria-hidden="true"
                   />
                   <label htmlFor="quest-search" className="sr-only">
-                    Search quests by title, skill, or tech stack
+                    Search projects by title, skill, or tech stack
                   </label>
                   <input
                     id="quest-search"
                     type="text"
                     value={questSearch}
                     onChange={(e) => setQuestSearch(e.target.value)}
-                    placeholder="Search quests, YOLO, Power BI..."
+                    placeholder="Search projects, YOLO, Power BI..."
                     className="min-h-[44px] sm:min-h-[36px] w-full rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] pl-9 pr-9 text-xs sm:text-sm text-[var(--rpg-ink)] placeholder:text-[var(--rpg-ink-soft)]"
                   />
                   {questSearch && (
                     <button
                       type="button"
                       onClick={() => setQuestSearch('')}
-                      aria-label="Clear quest search"
+                      aria-label="Clear project search"
                       className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-gold)]"
                     >
                       <X className="h-4 w-4" />
@@ -669,10 +650,10 @@ export default function Home() {
               {filteredProjects.length === 0 ? (
                 <div className="rpg-window p-8 text-center">
                   <p className="font-display text-lg font-bold text-[var(--rpg-ink)]">
-                    No Quests Found for &quot;{questSearch.trim()}&quot;
+                    No projects found for &quot;{questSearch.trim()}&quot;
                   </p>
                   <p className="mt-1 text-sm text-[var(--rpg-ink-soft)]">
-                    Clear your search or select All Projects to view all {PROJECTS_DATA.projects.length} quests.
+                    Clear your search or select All Projects to view all {PROJECTS_DATA.projects.length} projects.
                   </p>
                   <div className="mt-4">
                     <Button
@@ -684,13 +665,13 @@ export default function Home() {
                       }}
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Reset Quest Filter</span>
+                      <span>Reset filters</span>
                     </Button>
                   </div>
                 </div>
               ) : (
                 <>
-                  {/* Featured Flagship Quest */}
+                  {/* Featured project */}
                   {featuredProject && (
                     <QuestCard
                       project={featuredProject}
@@ -702,7 +683,7 @@ export default function Home() {
                     />
                   )}
 
-                  {/* Remaining Quests Inventory Grid */}
+                  {/* Remaining projects grid */}
                   {gridProjects.length > 0 && (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                       {gridProjects.map((project) => (
@@ -727,8 +708,8 @@ export default function Home() {
                         onClick={() => setShowAllProjects((prev) => !prev)}
                       >
                         {showAllProjects
-                          ? 'Show Featured 7 Quests'
-                          : `Reveal All ${filteredProjects.length} Quests`}
+                          ? 'Show fewer projects'
+                          : `Show all ${filteredProjects.length} projects`}
                       </Button>
                     </div>
                   )}
@@ -737,7 +718,7 @@ export default function Home() {
             </div>
           </SectionWrapper>
 
-          {/* Chapter IV: Character Skill Tree */}
+          {/* Skills */}
           <SectionWrapper
             id="skills"
             index="04"
@@ -746,15 +727,15 @@ export default function Home() {
             description={SKILLS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {filteredSkills.length} Attributes
+                {filteredSkills.length} Tools
               </span>
             }
           >
             <div className="space-y-6">
               {/* Branch Selector */}
-              <div role="tablist" aria-label="Filter skill tree branches" className="flex flex-wrap gap-2">
+              <div role="tablist" aria-label="Filter skills by category" className="flex flex-wrap gap-2">
                 {[
-                  { id: 'all', label: `All Attributes (${skillBranchCounts.all})` },
+                  { id: 'all', label: `All (${skillBranchCounts.all})` },
                   { id: 'agentic', label: `Agentic AI & CLI (${skillBranchCounts.agentic})` },
                   { id: 'deeplearning', label: `Deep Learning & CV (${skillBranchCounts.deeplearning})` },
                   { id: 'engineering', label: `Engineering & Cloud (${skillBranchCounts.engineering})` },
@@ -781,7 +762,7 @@ export default function Home() {
               </div>
 
               <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_330px]">
-                {/* Skill Tree Branches */}
+                {/* Skill categories */}
                 <div className="space-y-5">
                   {visibleSkillBranches.map((branch) => {
                     const branchSkills = filteredSkills.filter((s) => s.group === branch.id);
@@ -797,7 +778,7 @@ export default function Home() {
                             <p className="text-xs text-[var(--rpg-ink-soft)]">{branch.subtitle}</p>
                           </div>
                           <span className="font-code text-xs text-[var(--rpg-gold)]">
-                            {branchSkills.length} node{branchSkills.length > 1 ? 's' : ''}
+                            {branchSkills.length} tool{branchSkills.length > 1 ? 's' : ''}
                           </span>
                         </div>
 
@@ -889,19 +870,19 @@ export default function Home() {
                   })}
                 </div>
 
-                {/* Sticky Attribute Codex Inspector */}
+                {/* Sticky skill details panel */}
                 {activeSkill && (
                   <aside
                     aria-live="polite"
-                    aria-label="Attribute Codex Inspector"
+                    aria-label="Skill details"
                     className="rpg-window-gilded space-y-4 p-5 lg:sticky lg:top-24"
                   >
                     <div className="flex items-center justify-between border-b border-[var(--rpg-border)] pb-3">
                       <span className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                        Attribute Codex
+                        Skill details
                       </span>
                       <Badge variant="emerald">
-                        Appears in {activeSkillQuestCount} Quest{activeSkillQuestCount === 1 ? '' : 's'}
+                        Used in {activeSkillQuestCount} project{activeSkillQuestCount === 1 ? '' : 's'}
                       </Badge>
                     </div>
 
@@ -931,7 +912,7 @@ export default function Home() {
                     </p>
 
                     <div className="rpg-slot p-3 text-xs text-[var(--rpg-ink-soft)]">
-                      Select or focus any Skill Node on the left to inspect its mastery scope and real project usage.
+                      Select a skill on the left to see what it covers and which projects use it.
                     </div>
                   </aside>
                 )}
@@ -939,7 +920,7 @@ export default function Home() {
             </div>
           </SectionWrapper>
 
-          {/* Chapter V: Arcane Grimoire (Publications & IP) */}
+          {/* Research: publications & IP */}
           <SectionWrapper
             id="publications"
             index="05"
@@ -948,7 +929,7 @@ export default function Home() {
             description={PUBLICATIONS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {PUBLICATIONS_DATA.entries.length} Manuscripts
+                {PUBLICATIONS_DATA.entries.length} Entries
               </span>
             }
           >
@@ -1069,7 +1050,7 @@ export default function Home() {
             </div>
           </SectionWrapper>
 
-          {/* Chapter VI: Verified Guild Seals (Certifications) */}
+          {/* Certifications */}
           <SectionWrapper
             id="certifications"
             index="06"
@@ -1109,7 +1090,7 @@ export default function Home() {
 
                   <Button asChild variant="emerald" size="sm" className="shrink-0">
                     <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      <span>Verify Seal</span>
+                      <span>Verify</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
@@ -1118,7 +1099,7 @@ export default function Home() {
             </div>
           </SectionWrapper>
 
-          {/* Chapter VII: Guild Hall (Contact) */}
+          {/* Contact */}
           <SectionWrapper
             id="contact"
             index="07"
@@ -1132,10 +1113,10 @@ export default function Home() {
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2.5 py-1 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Open for Quests</span>
+                    <span>Open to work</span>
                   </div>
                   <h3 className="font-display text-2xl font-bold text-[var(--rpg-ink)]">
-                    Start a New Quest Together
+                    Let's build something together
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
                     Available for AI engineering roles, computer vision pipelines, RAG/LLM
@@ -1264,7 +1245,7 @@ function QuestCard({
           featured ? 'rpg-window-gilded md:flex-row' : 'rpg-window'
         }`}
       >
-        {/* Quest Screenshot Frame (smooth rendering, never pixelated) */}
+        {/* Project screenshot */}
         <div
           className={`relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
             featured
@@ -1309,7 +1290,7 @@ function QuestCard({
           )}
         </div>
 
-        {/* Quest Body */}
+        {/* Card body */}
         <div className="flex min-w-0 flex-1 flex-col p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Badge variant={isDS ? 'lavender' : 'emerald'}>{categoryName}</Badge>
@@ -1332,7 +1313,7 @@ function QuestCard({
             {project.description}
           </p>
 
-          {/* Equipment / Tech Slots */}
+          {/* Tech tags */}
           <div className="mt-4 flex flex-wrap gap-1.5">
             {project.skills.slice(0, featured ? 6 : 4).map((skill) => (
               <span
@@ -1378,7 +1359,7 @@ function QuestCard({
         </div>
       </article>
 
-      {/* Quest Briefing Modal */}
+      {/* Project details modal */}
       <DialogContent className="max-w-3xl">
         <DialogHeader className="space-y-3">
           <div className="relative overflow-hidden rounded-lg border border-[var(--rpg-border)] bg-[#0e0b1a]">
@@ -1432,7 +1413,7 @@ function QuestCard({
           <div className="flex items-start gap-1.5">
             <Users className="h-4 w-4 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
             <span>
-              <strong className="text-[var(--rpg-ink)]">Party:</strong>{' '}
+              <strong className="text-[var(--rpg-ink)]">Partner:</strong>{' '}
               {project.collaborators.join(', ')}
             </span>
           </div>
@@ -1443,7 +1424,7 @@ function QuestCard({
         <div className="rpg-slot grid gap-5 p-4 md:grid-cols-2">
           <div>
             <h4 className="mb-2 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-              Quest Objectives &amp; Features
+              Key Features
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm leading-snug text-[var(--rpg-ink)]">
               {project.keyFeatures.map((feature, fIdx) => (
@@ -1461,7 +1442,7 @@ function QuestCard({
           <div className="space-y-4">
             <div>
               <h4 className="mb-2 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-lavender)]">
-                Equipped Stack
+                Tech Stack
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {project.techStack.map((item) => (

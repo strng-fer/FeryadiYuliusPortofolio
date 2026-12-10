@@ -51,7 +51,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Academic Tutoring',
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed Quest',
+    statusLabel: 'Completed',
     summary: 'Taught foundational mathematics to first-year university students across two semesters with self-study modules and weekly interactive workshops. Established the core communication style for explaining complex technical concepts clearly.',
     impactPoints: [
       'Taught 10 core mathematics modules to 130+ first-year undergraduates across two semesters.',
@@ -74,7 +74,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Academic TA',
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed Quest',
+    statusLabel: 'Completed',
     summary: 'Four consecutive semesters of teaching assistantships in the Data Science undergraduate program covering statistics, algorithmic programming, functional paradigms, and data analysis laboratory sessions.',
     impactPoints: [
       'Led 10 statistical lab sessions in R covering hypothesis testing and regression modeling for 60+ students.',
@@ -97,7 +97,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Marine AI Research',
     trackColor: 'lavender',
     status: 'completed',
-    statusLabel: 'Completed Research Mission',
+    statusLabel: 'Completed Research',
     summary: 'Built a deep learning classifier for phytoplankton species recognition from Belitung coastal water samples, turning the model into two working prototypes (web + Android) and a co-authored scientific paper.',
     impactPoints: [
       'Cleaned and labelled 236 microscope images spanning 26 phytoplankton classes from Belitung coastal waters.',
@@ -107,7 +107,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     ],
     skills: ['Deep Learning', 'CNN Architectures', 'Computer Vision', 'PyTorch', 'Data Augmentation', 'Android App', 'Scientific Writing'],
     projectAnchor: '#projects',
-    projectAnchorText: 'Explore PlanktoScan Quest'
+    projectAnchorText: 'View PlanktoScan project'
   },
   {
     id: 'timedoor',
@@ -122,7 +122,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Coding & AI Education',
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed Teaching Track',
+    statusLabel: 'Completed',
     summary: 'Taught programming to students aged 5 to 18 across game development, web development, mobile apps, IoT, and artificial intelligence. Designed tailored lessons per age group and coached students from first code line to deployed projects.',
     impactPoints: [
       'Built and delivered interactive lessons across five tracks: game development, web development, mobile apps, IoT, and AI.',
@@ -145,7 +145,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Exam Coaching',
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed Intensive Block',
+    statusLabel: 'Completed',
     summary: 'Taught CPNS preparation for Akademia by Ruangguru, with the primary teaching load focused on Penalaran Umum inside the Tes Intelegensi Umum (TIU), mathematics, and numerical logic patterns.',
     impactPoints: [
       'Delivered intensive Penalaran Umum sessions for CPNS candidates, covering verbal reasoning, numerical reasoning, and quantitative comparison.',
@@ -168,7 +168,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'Undergraduate Thesis',
     trackColor: 'lavender',
     status: 'completed',
-    statusLabel: 'Completed Bachelor Thesis',
+    statusLabel: 'Completed Thesis',
     summary: 'Conducted undergraduate thesis research at BRIN RI on deep learning object detection for coastal water imagery. Benchmarked Faster R-CNN against YOLO architectures to determine optimal trade-offs between precision, mAP, and real-time deployment inference latency.',
     impactPoints: [
       'Designed and built comparative deep learning pipelines evaluating two-stage (Faster R-CNN) and one-stage (YOLO) detectors.',
@@ -178,7 +178,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     ],
     skills: ['Deep Learning', 'Faster R-CNN', 'YOLO', 'PyTorch', 'Model Evaluation', 'Computer Vision', 'Thesis Research'],
     projectAnchor: '#projects',
-    projectAnchorText: 'Explore Bachelor Thesis Quest'
+    projectAnchorText: 'View thesis project'
   },
   {
     id: 'ggf',
@@ -193,7 +193,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     trackLabel: 'AI & Precision Agriculture',
     trackColor: 'lavender',
     status: 'active',
-    statusLabel: 'Active Quest',
+    statusLabel: 'Current Role',
     summary: 'Building an end-to-end computer vision pipeline for Guava Crystal packing on the production line. Covers detection, counting, sizing, ripeness, defect, and malformation grading with YOLO and PyTorch, serving 25,000+ fruits per day at near real-time speed.',
     impactPoints: [
       'Built an end-to-end computer vision pipeline for Guava Crystal packing: detection, counting, sizing, ripeness, defect, and malformation grading.',
@@ -203,7 +203,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     ],
     skills: ['AI Engineering', 'YOLO', 'PyTorch', 'Computer Vision', 'OpenCV', 'Precision Agriculture', 'Model Optimization'],
     projectAnchor: '#projects',
-    projectAnchorText: 'Explore Computer Vision Quests'
+    projectAnchorText: 'View computer vision projects'
   }
 ];
 
@@ -267,7 +267,7 @@ export function ExperienceJourneyMap() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Top Campaign Filter Bar */}
+      {/* Track filter bar */}
       <div className="rpg-window flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
@@ -276,25 +276,25 @@ export function ExperienceJourneyMap() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-display text-sm sm:text-base font-bold text-[var(--rpg-ink)]">
-                Overworld Realm Map
+                Career Timeline
               </h3>
               <span className="font-code text-xs text-[var(--rpg-gold)]">
-                Realm {selectedIndexInFiltered + 1} of {filteredMilestones.length}
+                Role {selectedIndexInFiltered + 1} of {filteredMilestones.length}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
-              Select any landmark pin to inspect completed missions, teaching guilds, and active engineering work.
+              Select a role to see responsibilities, results, and skills used.
             </p>
           </div>
         </div>
 
         <div
           role="group"
-          aria-label="Filter career realms"
+          aria-label="Filter roles by track"
           className="flex flex-wrap items-center gap-2"
         >
           {[
-            { id: 'all', label: `All Realms (${JOURNEY_MILESTONES.length})` },
+            { id: 'all', label: `All Roles (${JOURNEY_MILESTONES.length})` },
             { id: 'ai', label: `AI & Research (${aiCount})` },
             { id: 'teaching', label: `Mentorship (${teachingCount})` },
           ].map((tab) => {
@@ -318,7 +318,7 @@ export function ExperienceJourneyMap() {
         </div>
       </div>
 
-      {/* Explorable Fantasy Overworld Map Tray */}
+      {/* Scrollable timeline */}
       <div className="rpg-window relative overflow-hidden p-3 sm:p-4">
         {/* Atmospheric Cartography SVG Backdrop */}
         <svg
@@ -345,7 +345,7 @@ export function ExperienceJourneyMap() {
         <button
           type="button"
           onClick={() => scrollMap('left')}
-          aria-label="Pan world map left"
+          aria-label="Scroll timeline left"
           className="absolute left-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -354,7 +354,7 @@ export function ExperienceJourneyMap() {
         <button
           type="button"
           onClick={() => scrollMap('right')}
-          aria-label="Pan world map right"
+          aria-label="Scroll timeline right"
           className="absolute right-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -365,7 +365,7 @@ export function ExperienceJourneyMap() {
           className="relative z-10 overflow-x-auto px-11 py-4 scroll-smooth"
         >
           <div className="relative flex min-w-max items-start gap-4 sm:gap-5 px-2 pb-2">
-            {/* Connecting Gilded Quest Route Line */}
+            {/* Connecting line */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-10 right-10 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-[var(--rpg-gold-border)] opacity-50"
@@ -382,7 +382,7 @@ export function ExperienceJourneyMap() {
                   id={`journey-node-${milestone.id}`}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`Realm ${milestone.stageNumber}: ${milestone.title} at ${milestone.company}`}
+                  aria-label={`Role ${milestone.stageNumber}: ${milestone.title} at ${milestone.company}`}
                   onClick={() => {
                     setSelectedMilestoneId(milestone.id);
                     scrollToNode(milestone.id);
@@ -395,11 +395,11 @@ export function ExperienceJourneyMap() {
                 >
                   <div className="flex w-full items-center justify-between gap-1">
                     <span className="font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
-                      LVL 0{milestone.stageNumber}
+                      0{milestone.stageNumber}
                     </span>
                     {isCurrent ? (
                       <span className="rounded bg-[var(--rpg-emerald)] px-1.5 py-0.5 font-micro text-[8px] font-bold uppercase leading-none text-[var(--rpg-emerald-ink)]">
-                        ACTIVE
+                        NOW
                       </span>
                     ) : (
                       <CheckCircle2
@@ -441,7 +441,7 @@ export function ExperienceJourneyMap() {
         </div>
       </div>
 
-      {/* Selected Realm Adventure Codex Spread */}
+      {/* Selected role details */}
       <div className="rpg-window-gilded p-5 sm:p-6">
         <div className="space-y-5">
           {/* Header Spread */}
@@ -494,12 +494,12 @@ export function ExperienceJourneyMap() {
 
           <div className="rpg-divider" aria-hidden="true" />
 
-          {/* 2-Column Codex Narrative + Deliverables */}
+          {/* Summary + results */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <h4 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                  Adventure Chronicle
+                  Overview
                 </h4>
                 <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
                   {selectedMilestone.summary}
@@ -509,7 +509,7 @@ export function ExperienceJourneyMap() {
               <div className="space-y-2">
                 <h4 className="flex items-center gap-1.5 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
                   <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Unlocked Attributes</span>
+                  <span>Skills Used</span>
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedMilestone.skills.map((skill) => (
@@ -524,7 +524,7 @@ export function ExperienceJourneyMap() {
             <div className="space-y-2.5">
               <h4 className="flex items-center gap-1.5 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-emerald)]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Completed Objectives</span>
+                <span>Key Results</span>
               </h4>
               <div className="space-y-2">
                 {selectedMilestone.impactPoints.map((point, index) => (
@@ -556,7 +556,7 @@ export function ExperienceJourneyMap() {
               </a>
             ) : (
               <p className="font-code text-xs text-[var(--rpg-ink-soft)]">
-                Realm {selectedIndexInFiltered + 1} of {filteredMilestones.length}
+                Role {selectedIndexInFiltered + 1} of {filteredMilestones.length}
               </p>
             )}
 
@@ -569,7 +569,7 @@ export function ExperienceJourneyMap() {
                 disabled={selectedIndexInFiltered === 0}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Previous Realm</span>
+                <span>Previous</span>
               </Button>
               <Button
                 type="button"
@@ -578,7 +578,7 @@ export function ExperienceJourneyMap() {
                 onClick={handleNext}
                 disabled={selectedIndexInFiltered === filteredMilestones.length - 1}
               >
-                <span>Next Realm</span>
+                <span>Next</span>
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

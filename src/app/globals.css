@@ -286,6 +286,23 @@
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
   }
 
+  /* Illustration layer under the hero grid, washed toward the page color so text stays readable */
+  .bg-hero-image {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 55%, transparent), color-mix(in srgb, var(--rpg-bg) 35%, transparent) 45%, var(--rpg-bg) 100%),
+      url("/images/hero-bg.jpg");
+    background-size: cover, cover;
+    background-position: center, 65% 30%;
+    opacity: 0.6;
+  }
+
+  .dark .bg-hero-image {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 75%, transparent), color-mix(in srgb, var(--rpg-bg) 60%, transparent) 45%, var(--rpg-bg) 100%),
+      url("/images/hero-bg.jpg");
+    opacity: 0.55;
+  }
+
   /* Multi-hue aurora behind the showcase window */
   .hero-aurora {
     background:
@@ -321,5 +338,149 @@
   .rpg-card-sheen,
   .rpg-card-sheen::after {
     transition: none;
+  }
+}
+
+/* Adaptive cursor: scope ring that expands into a white lens; mix-blend-mode difference inverts whatever is under it */
+@media (hover: hover) and (pointer: fine) {
+  html.has-adaptive-cursor,
+  html.has-adaptive-cursor * {
+    cursor: none !important;
+  }
+  html.has-adaptive-cursor :is(input, textarea, select, [contenteditable='true'], [data-cursor='native']) {
+    cursor: auto !important;
+  }
+}
+
+.adaptive-cursor {
+  pointer-events: none;
+  --cursor-size: 220px;
+  --cursor-idle: 0.17;
+}
+
+.adaptive-cursor__trail {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.adaptive-cursor__ring,
+.adaptive-cursor__dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+
+.adaptive-cursor[data-visible='true'] :is(.adaptive-cursor__ring, .adaptive-cursor__dot) {
+  opacity: 1;
+}
+
+.adaptive-cursor[data-state='native'] :is(.adaptive-cursor__ring, .adaptive-cursor__dot, .adaptive-cursor__trail) {
+  opacity: 0;
+}
+
+.adaptive-cursor__lens,
+.adaptive-cursor__hud {
+  position: absolute;
+  left: calc(var(--cursor-size) / -2);
+  top: calc(var(--cursor-size) / -2);
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  mix-blend-mode: difference;
+  overflow: visible;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.adaptive-cursor__lens {
+  border-radius: 9999px;
+  background: #fff;
+  transform: scale(0);
+}
+
+.adaptive-cursor__hud {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.6;
+  transform: scale(var(--cursor-idle));
+  animation: adaptive-cursor-spin 9s linear infinite;
+}
+
+.adaptive-cursor__hud circle {
+  stroke-dasharray: 18 7;
+  stroke-width: 3.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.adaptive-cursor__hud path {
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Scope: four short ticks around the center dot, shown while the lens is open */
+.adaptive-cursor__scope {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: transform 0.3s ease, opacity 0.2s ease;
+}
+.adaptive-cursor__dot span {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #fff;
+  transition: transform 0.3s ease;
+}
+
+.adaptive-cursor[data-state='invert'] .adaptive-cursor__lens {
+  transform: scale(1);
+}
+
+.adaptive-cursor[data-state='invert'] .adaptive-cursor__hud {
+  transform: scale(1.06);
+}
+
+.adaptive-cursor[data-state='invert'] .adaptive-cursor__scope {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.adaptive-cursor[data-pressed='true'] .adaptive-cursor__lens {
+  transform: scale(0.85);
+}
+
+.adaptive-cursor[data-pressed='true'] .adaptive-cursor__hud {
+  transform: scale(calc(var(--cursor-idle) * 0.8));
+}
+
+@keyframes adaptive-cursor-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adaptive-cursor__hud {
+    animation: none;
   }
 }
