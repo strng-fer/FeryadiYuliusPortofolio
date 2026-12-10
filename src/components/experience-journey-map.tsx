@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Calendar,
   MapPin,
@@ -15,210 +15,296 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ActivePill, FadeSwap, Stagger, StaggerItem } from '@/components/motion';
+import { l, resolveLang, type L } from '@/lib/i18n-core';
+import { useLang, useT } from '@/lib/i18n';
 
 export interface JourneyMilestone {
   id: string;
   stageNumber: number;
-  period: string;
-  yearRange: string;
-  title: string;
-  company: string;
-  location: string;
+  period: L;
+  yearRange: L;
+  title: L;
+  company: L;
+  location: L;
   logo: string;
   track: 'ai' | 'teaching';
-  trackLabel: string;
+  trackLabel: L;
   trackColor: string;
   status: 'active' | 'completed';
-  statusLabel: string;
-  summary: string;
-  impactPoints: string[];
-  skills: string[];
-  highlight?: string;
+  statusLabel: L;
+  summary: L;
+  impactPoints: L[];
+  skills: L[];
+  highlight?: L;
   projectAnchor?: string;
-  projectAnchorText?: string;
+  projectAnchorText?: L;
 }
+
+const same = (s: string) => l(s, s);
+const COMPLETED = l('Completed', 'Selesai');
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'itera-math',
     stageNumber: 1,
-    period: 'September 2023 – January 2025',
-    yearRange: '2023 - 2025',
-    title: 'Basic Mathematics Tutorial Assistant',
-    company: 'Sumatera Institute of Technology (ITERA)',
-    location: 'South Lampung, Indonesia',
+    period: l('September 2023 – January 2025', 'September 2023 – Januari 2025'),
+    yearRange: same('2023 - 2025'),
+    title: l('Basic Mathematics Tutorial Assistant', 'Asisten Tutorial Matematika Dasar'),
+    company: l('Sumatera Institute of Technology (ITERA)', 'Institut Teknologi Sumatera (ITERA)'),
+    location: l('South Lampung, Indonesia', 'Lampung Selatan, Indonesia'),
     logo: '/images/logo-itera.png',
     track: 'teaching',
-    trackLabel: 'Academic Tutoring',
+    trackLabel: l('Academic Tutoring', 'Tutorial Akademik'),
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed',
-    summary: 'Taught foundational mathematics to first-year university students across two semesters with self-study modules and weekly interactive workshops. Established the core communication style for explaining complex technical concepts clearly.',
+    statusLabel: COMPLETED,
+    summary: l(
+      'Taught foundational mathematics to first-year university students across two semesters with self-study modules and weekly interactive workshops. Established the core communication style for explaining complex technical concepts clearly.',
+      'Mengajar matematika dasar untuk mahasiswa tahun pertama selama dua semester, dengan modul belajar mandiri dan workshop interaktif mingguan. Dari sini terbentuk gaya komunikasi saya dalam menjelaskan konsep teknis yang rumit dengan jelas.'
+    ),
     impactPoints: [
-      'Taught 10 core mathematics modules to 130+ first-year undergraduates across two semesters.',
-      'Designed and assigned 10+ self-study modules per semester, achieving an 85% completion rate.',
-      'Conducted interactive problem-solving workshops that earned a 4.5/5 satisfaction rating in post-semester surveys.',
-      'Diagnosed conceptual bottlenecks in first-year students and adapted weekly session pacing accordingly.'
+      l('Taught 10 core mathematics modules to 130+ first-year undergraduates across two semesters.', 'Mengajarkan 10 modul inti matematika kepada 130+ mahasiswa tahun pertama selama dua semester.'),
+      l('Designed and assigned 10+ self-study modules per semester, achieving an 85% completion rate.', 'Menyusun dan memberikan 10+ modul belajar mandiri per semester dengan tingkat penyelesaian 85%.'),
+      l('Conducted interactive problem-solving workshops that earned a 4.5/5 satisfaction rating in post-semester surveys.', 'Mengadakan workshop pemecahan soal interaktif yang meraih rating kepuasan 4,5/5 pada survei akhir semester.'),
+      l('Diagnosed conceptual bottlenecks in first-year students and adapted weekly session pacing accordingly.', 'Mengidentifikasi hambatan konsep pada mahasiswa tahun pertama dan menyesuaikan tempo sesi mingguan.'),
     ],
-    skills: ['Calculus', 'Linear Algebra', 'Problem Decomposition', 'Pedagogy', 'Student Mentoring']
+    skills: [
+      l('Calculus', 'Kalkulus'),
+      l('Linear Algebra', 'Aljabar Linear'),
+      l('Problem Decomposition', 'Dekomposisi Masalah'),
+      l('Pedagogy', 'Pedagogi'),
+      l('Student Mentoring', 'Mentoring Mahasiswa'),
+    ],
   },
   {
     id: 'sains-data-itera',
     stageNumber: 2,
-    period: 'September 2024 – December 2025',
-    yearRange: '2024 - 2025',
-    title: 'Teaching Assistant, Statistics & Programming',
-    company: 'Sains Data ITERA',
-    location: 'South Lampung, Indonesia',
+    period: l('September 2024 – December 2025', 'September 2024 – Desember 2025'),
+    yearRange: same('2024 - 2025'),
+    title: l('Teaching Assistant, Statistics & Programming', 'Asisten Praktikum Statistika & Pemrograman'),
+    company: same('Sains Data ITERA'),
+    location: l('South Lampung, Indonesia', 'Lampung Selatan, Indonesia'),
     logo: '/images/logo-sainsdata.png',
     track: 'teaching',
-    trackLabel: 'Academic TA',
+    trackLabel: l('Academic TA', 'Asisten Akademik'),
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed',
-    summary: 'Four consecutive semesters of teaching assistantships in the Data Science undergraduate program covering statistics, algorithmic programming, functional paradigms, and data analysis laboratory sessions.',
+    statusLabel: COMPLETED,
+    summary: l(
+      'Four consecutive semesters of teaching assistantships in the Data Science undergraduate program covering statistics, algorithmic programming, functional paradigms, and data analysis laboratory sessions.',
+      'Empat semester berturut-turut menjadi asisten praktikum di program studi Sains Data, mencakup statistika, pemrograman algoritma, paradigma fungsional, dan praktikum analisis data.'
+    ),
     impactPoints: [
-      'Led 10 statistical lab sessions in R covering hypothesis testing and regression modeling for 60+ students.',
-      'Delivered Python algorithm labs to 60+ students with 95% completing their final algorithmic projects.',
-      'Managed 500+ pre-test records and graded assignments, midterm, and final examinations per course without loss.',
-      'Mentored student project groups solving real-world business and data problem sets.'
+      l('Led 10 statistical lab sessions in R covering hypothesis testing and regression modeling for 60+ students.', 'Memimpin 10 sesi praktikum statistika dengan R tentang uji hipotesis dan pemodelan regresi untuk 60+ mahasiswa.'),
+      l('Delivered Python algorithm labs to 60+ students with 95% completing their final algorithmic projects.', 'Mengajar praktikum algoritma Python untuk 60+ mahasiswa; 95% di antaranya menyelesaikan proyek akhir.'),
+      l('Managed 500+ pre-test records and graded assignments, midterm, and final examinations per course without loss.', 'Mengelola 500+ data pre-test serta menilai tugas, UTS, dan UAS per mata kuliah tanpa ada data yang hilang.'),
+      l('Mentored student project groups solving real-world business and data problem sets.', 'Membimbing kelompok proyek mahasiswa yang mengerjakan studi kasus bisnis dan data nyata.'),
     ],
-    skills: ['Python', 'R', 'Algorithms', 'Hypothesis Testing', 'Statistical Modeling', 'Grading & Assessment']
+    skills: [
+      same('Python'),
+      same('R'),
+      l('Algorithms', 'Algoritma'),
+      l('Hypothesis Testing', 'Uji Hipotesis'),
+      l('Statistical Modeling', 'Pemodelan Statistik'),
+      l('Grading & Assessment', 'Penilaian & Evaluasi'),
+    ],
   },
   {
     id: 'brin-intern',
     stageNumber: 3,
-    period: 'June 2025 – August 2025',
-    yearRange: 'Jun - Aug 2025',
-    title: 'Data Science Intern',
-    company: 'Badan Riset dan Inovasi Nasional (BRIN RI)',
-    location: 'Bandung, West Java, Indonesia',
+    period: l('June 2025 – August 2025', 'Juni 2025 – Agustus 2025'),
+    yearRange: l('Jun - Aug 2025', 'Jun - Agu 2025'),
+    title: l('Data Science Intern', 'Magang Data Science'),
+    company: same('Badan Riset dan Inovasi Nasional (BRIN RI)'),
+    location: l('Bandung, West Java, Indonesia', 'Bandung, Jawa Barat, Indonesia'),
     logo: '/images/logo-brin.png',
     track: 'ai',
-    trackLabel: 'Marine AI Research',
+    trackLabel: l('Marine AI Research', 'Riset AI Kelautan'),
     trackColor: 'lavender',
     status: 'completed',
-    statusLabel: 'Completed Research',
-    summary: 'Built a deep learning classifier for phytoplankton species recognition from Belitung coastal water samples, turning the model into two working prototypes (web + Android) and a co-authored scientific paper.',
+    statusLabel: l('Completed Research', 'Riset Selesai'),
+    summary: l(
+      'Built a deep learning classifier for phytoplankton species recognition from Belitung coastal water samples, turning the model into two working prototypes (web + Android) and a co-authored scientific paper.',
+      'Membangun classifier deep learning untuk mengenali spesies fitoplankton dari sampel perairan pesisir Belitung, lalu menjadikannya dua prototipe yang berjalan (web + Android) serta satu paper ilmiah bersama tim.'
+    ),
     impactPoints: [
-      'Cleaned and labelled 236 microscope images spanning 26 phytoplankton classes from Belitung coastal waters.',
-      'Applied 9 augmentation techniques for oversampling, expanding the dataset past 10,000 images to eliminate class imbalance.',
-      'Trained and benchmarked 13 CNN architecture variants including ResNet, DenseNet, EfficientNet, MobileNet, and ConvNeXt.',
-      'Shipped an interactive web prototype and an Android camera app (PlanktoScan with BRIN Copyright Registration).'
+      l('Cleaned and labelled 236 microscope images spanning 26 phytoplankton classes from Belitung coastal waters.', 'Membersihkan dan melabeli 236 citra mikroskop dari 26 kelas fitoplankton perairan pesisir Belitung.'),
+      l('Applied 9 augmentation techniques for oversampling, expanding the dataset past 10,000 images to eliminate class imbalance.', 'Menerapkan 9 teknik augmentasi untuk oversampling sehingga dataset bertambah hingga lebih dari 10.000 citra dan ketidakseimbangan kelas teratasi.'),
+      l('Trained and benchmarked 13 CNN architecture variants including ResNet, DenseNet, EfficientNet, MobileNet, and ConvNeXt.', 'Melatih dan membandingkan 13 varian arsitektur CNN, termasuk ResNet, DenseNet, EfficientNet, MobileNet, dan ConvNeXt.'),
+      l('Shipped an interactive web prototype and an Android camera app (PlanktoScan with BRIN Copyright Registration).', 'Merilis prototipe web interaktif dan aplikasi kamera Android (PlanktoScan, terdaftar hak cipta BRIN).'),
     ],
-    skills: ['Deep Learning', 'CNN Architectures', 'Computer Vision', 'PyTorch', 'Data Augmentation', 'Android App', 'Scientific Writing'],
+    skills: [
+      same('Deep Learning'),
+      l('CNN Architectures', 'Arsitektur CNN'),
+      same('Computer Vision'),
+      same('PyTorch'),
+      l('Data Augmentation', 'Augmentasi Data'),
+      l('Android App', 'Aplikasi Android'),
+      l('Scientific Writing', 'Penulisan Ilmiah'),
+    ],
     projectAnchor: '#projects',
-    projectAnchorText: 'View PlanktoScan project'
+    projectAnchorText: l('View PlanktoScan project', 'Lihat proyek PlanktoScan'),
   },
   {
     id: 'timedoor',
     stageNumber: 4,
-    period: 'January 2026 – October 2026',
-    yearRange: 'Jan - Oct 2026',
-    title: 'Programming Teacher',
-    company: 'Timedoor Academy · Bandar Lampung',
-    location: 'Kota Bandar Lampung, Lampung, Indonesia',
+    period: l('January 2026 – October 2026', 'Januari 2026 – Oktober 2026'),
+    yearRange: l('Jan - Oct 2026', 'Jan - Okt 2026'),
+    title: l('Programming Teacher', 'Guru Pemrograman'),
+    company: same('Timedoor Academy · Bandar Lampung'),
+    location: same('Kota Bandar Lampung, Lampung, Indonesia'),
     logo: '/images/timedoorlogo.jpg',
     track: 'teaching',
-    trackLabel: 'Coding & AI Education',
+    trackLabel: l('Coding & AI Education', 'Edukasi Coding & AI'),
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed',
-    summary: 'Taught programming to students aged 5 to 18 across game development, web development, mobile apps, IoT, and artificial intelligence. Designed tailored lessons per age group and coached students from first code line to deployed projects.',
+    statusLabel: COMPLETED,
+    summary: l(
+      'Taught programming to students aged 5 to 18 across game development, web development, mobile apps, IoT, and artificial intelligence. Designed tailored lessons per age group and coached students from first code line to deployed projects.',
+      'Mengajar pemrograman untuk siswa usia 5 sampai 18 tahun di bidang game development, web development, aplikasi mobile, IoT, dan kecerdasan buatan. Menyusun materi sesuai kelompok usia dan membimbing siswa dari baris kode pertama sampai proyek yang selesai.'
+    ),
     impactPoints: [
-      'Built and delivered interactive lessons across five tracks: game development, web development, mobile apps, IoT, and AI.',
-      'Guided students through real projects that train problem solving, algorithmic decomposition, and logical thinking.',
-      'Adapted complex concepts for varying ages (from 7-year-olds to 18-year-olds), reinforcing clear mental models of fundamentals.',
-      'Ran hands-on debugging sessions where students identify and resolve their own code errors instead of copying solutions.'
+      l('Built and delivered interactive lessons across five tracks: game development, web development, mobile apps, IoT, and AI.', 'Menyusun dan mengajarkan materi interaktif di lima jalur: game development, web development, aplikasi mobile, IoT, dan AI.'),
+      l('Guided students through real projects that train problem solving, algorithmic decomposition, and logical thinking.', 'Membimbing siswa mengerjakan proyek nyata yang melatih pemecahan masalah, dekomposisi algoritma, dan berpikir logis.'),
+      l('Adapted complex concepts for varying ages (from 7-year-olds to 18-year-olds), reinforcing clear mental models of fundamentals.', 'Menyederhanakan konsep rumit untuk berbagai usia (dari 7 hingga 18 tahun) agar siswa memahami dasar-dasarnya dengan jelas.'),
+      l('Ran hands-on debugging sessions where students identify and resolve their own code errors instead of copying solutions.', 'Mengadakan sesi debugging langsung agar siswa menemukan dan memperbaiki error kodenya sendiri, bukan menyalin solusi.'),
     ],
-    skills: ['Python', 'Game Development', 'Web & Mobile', 'IoT', 'AI Curriculum', 'Debugging Pedagogy']
+    skills: [
+      same('Python'),
+      same('Game Development'),
+      same('Web & Mobile'),
+      same('IoT'),
+      l('AI Curriculum', 'Kurikulum AI'),
+      l('Debugging Pedagogy', 'Pengajaran Debugging'),
+    ],
   },
   {
     id: 'ruangguru',
     stageNumber: 5,
-    period: 'June 2026 – July 2026',
-    yearRange: 'Jun - Jul 2026',
-    title: 'Master Teacher',
-    company: 'Akademia by Ruangguru',
-    location: 'Greater Bandar Lampung, Indonesia',
+    period: l('June 2026 – July 2026', 'Juni 2026 – Juli 2026'),
+    yearRange: l('Jun - Jul 2026', 'Jun - Jul 2026'),
+    title: same('Master Teacher'),
+    company: same('Akademia by Ruangguru'),
+    location: l('Greater Bandar Lampung, Indonesia', 'Bandar Lampung Raya, Indonesia'),
     logo: '/images/ruangguru.jpg',
     track: 'teaching',
-    trackLabel: 'Exam Coaching',
+    trackLabel: l('Exam Coaching', 'Bimbingan Ujian'),
     trackColor: 'emerald',
     status: 'completed',
-    statusLabel: 'Completed',
-    summary: 'Taught CPNS preparation for Akademia by Ruangguru, with the primary teaching load focused on Penalaran Umum inside the Tes Intelegensi Umum (TIU), mathematics, and numerical logic patterns.',
+    statusLabel: COMPLETED,
+    summary: l(
+      'Taught CPNS preparation for Akademia by Ruangguru, with the primary teaching load focused on Penalaran Umum inside the Tes Intelegensi Umum (TIU), mathematics, and numerical logic patterns.',
+      'Mengajar persiapan CPNS untuk Akademia by Ruangguru, dengan fokus utama pada Penalaran Umum di Tes Intelegensi Umum (TIU), matematika, dan pola logika numerik.'
+    ),
     impactPoints: [
-      'Delivered intensive Penalaran Umum sessions for CPNS candidates, covering verbal reasoning, numerical reasoning, and quantitative comparison.',
-      'Taught mathematics and number pattern techniques alongside reasoning material under rigorous timed conditions.',
-      'Ran on-site classes across a two-month teaching block in Bandar Lampung.',
-      'Kept the pace aligned with real exam speed, coaching candidates to optimize accuracy alongside time management.'
+      l('Delivered intensive Penalaran Umum sessions for CPNS candidates, covering verbal reasoning, numerical reasoning, and quantitative comparison.', 'Mengajar sesi intensif Penalaran Umum untuk peserta CPNS, mencakup penalaran verbal, penalaran numerik, dan perbandingan kuantitatif.'),
+      l('Taught mathematics and number pattern techniques alongside reasoning material under rigorous timed conditions.', 'Mengajarkan matematika dan teknik pola bilangan bersama materi penalaran dalam kondisi waktu yang ketat.'),
+      l('Ran on-site classes across a two-month teaching block in Bandar Lampung.', 'Mengajar kelas tatap muka selama dua bulan di Bandar Lampung.'),
+      l('Kept the pace aligned with real exam speed, coaching candidates to optimize accuracy alongside time management.', 'Menjaga tempo sesuai kecepatan ujian sebenarnya dan melatih peserta menjaga akurasi sekaligus mengatur waktu.'),
     ],
-    skills: ['Verbal Reasoning', 'Numerical Logic', 'Quantitative Comparison', 'Exam Strategy', 'Classroom Instruction']
+    skills: [
+      l('Verbal Reasoning', 'Penalaran Verbal'),
+      l('Numerical Logic', 'Logika Numerik'),
+      l('Quantitative Comparison', 'Perbandingan Kuantitatif'),
+      l('Exam Strategy', 'Strategi Ujian'),
+      l('Classroom Instruction', 'Pengajaran Kelas'),
+    ],
   },
   {
     id: 'brin-thesis',
     stageNumber: 6,
-    period: 'September 2025 – October 2026',
-    yearRange: 'Sep 2025 - Oct 2026',
-    title: 'Data Science Thesis Student',
-    company: 'Badan Riset dan Inovasi Nasional (BRIN RI)',
-    location: 'Bandung, West Java, Indonesia',
+    period: l('September 2025 – October 2026', 'September 2025 – Oktober 2026'),
+    yearRange: l('Sep 2025 - Oct 2026', 'Sep 2025 - Okt 2026'),
+    title: l('Data Science Thesis Student', 'Mahasiswa Skripsi Data Science'),
+    company: same('Badan Riset dan Inovasi Nasional (BRIN RI)'),
+    location: l('Bandung, West Java, Indonesia', 'Bandung, Jawa Barat, Indonesia'),
     logo: '/images/logo-brin.png',
     track: 'ai',
-    trackLabel: 'Undergraduate Thesis',
+    trackLabel: l('Undergraduate Thesis', 'Skripsi'),
     trackColor: 'lavender',
     status: 'completed',
-    statusLabel: 'Completed Thesis',
-    summary: 'Conducted undergraduate thesis research at BRIN RI on deep learning object detection for coastal water imagery. Benchmarked Faster R-CNN against YOLO architectures to determine optimal trade-offs between precision, mAP, and real-time deployment inference latency.',
+    statusLabel: l('Completed Thesis', 'Skripsi Selesai'),
+    summary: l(
+      'Conducted undergraduate thesis research at BRIN RI on deep learning object detection for coastal water imagery. Benchmarked Faster R-CNN against YOLO architectures to determine optimal trade-offs between precision, mAP, and real-time deployment inference latency.',
+      'Melakukan riset skripsi di BRIN RI tentang deteksi objek berbasis deep learning pada citra perairan pesisir. Membandingkan Faster R-CNN dengan arsitektur YOLO untuk menemukan keseimbangan terbaik antara presisi, mAP, dan latensi inferensi real-time saat deployment.'
+    ),
     impactPoints: [
-      'Designed and built comparative deep learning pipelines evaluating two-stage (Faster R-CNN) and one-stage (YOLO) detectors.',
-      'Evaluated Faster R-CNN backbones (ResNet-50, MobileNetV3-Large, ResNet-101) alongside YOLOv8n and YOLOv26n variants.',
-      'Assessed detection trade-offs using mAP, precision, recall, and F1-score across Belitung coastal water image sets.',
-      'Delivered undergraduate thesis research bridging marine ecological surveillance with deployable computer vision models.'
+      l('Designed and built comparative deep learning pipelines evaluating two-stage (Faster R-CNN) and one-stage (YOLO) detectors.', 'Merancang dan membangun pipeline deep learning untuk membandingkan detektor two-stage (Faster R-CNN) dan one-stage (YOLO).'),
+      l('Evaluated Faster R-CNN backbones (ResNet-50, MobileNetV3-Large, ResNet-101) alongside YOLOv8n and YOLOv26n variants.', 'Mengevaluasi backbone Faster R-CNN (ResNet-50, MobileNetV3-Large, ResNet-101) bersama varian YOLOv8n dan YOLOv26n.'),
+      l('Assessed detection trade-offs using mAP, precision, recall, and F1-score across Belitung coastal water image sets.', 'Menilai trade-off deteksi dengan mAP, precision, recall, dan F1-score pada kumpulan citra perairan pesisir Belitung.'),
+      l('Delivered undergraduate thesis research bridging marine ecological surveillance with deployable computer vision models.', 'Menyelesaikan riset skripsi yang menghubungkan pemantauan ekologi laut dengan model computer vision yang siap di-deploy.'),
     ],
-    skills: ['Deep Learning', 'Faster R-CNN', 'YOLO', 'PyTorch', 'Model Evaluation', 'Computer Vision', 'Thesis Research'],
+    skills: [
+      same('Deep Learning'),
+      same('Faster R-CNN'),
+      same('YOLO'),
+      same('PyTorch'),
+      l('Model Evaluation', 'Evaluasi Model'),
+      same('Computer Vision'),
+      l('Thesis Research', 'Riset Skripsi'),
+    ],
     projectAnchor: '#projects',
-    projectAnchorText: 'View thesis project'
+    projectAnchorText: l('View thesis project', 'Lihat proyek skripsi'),
   },
   {
     id: 'ggf',
     stageNumber: 7,
-    period: 'October 2026 – Present',
-    yearRange: 'Oct 2026 - Present',
-    title: 'AI Engineer',
-    company: 'Great Giant Foods (GGF)',
-    location: 'Central Lampung Regency, Lampung, Indonesia',
+    period: l('October 2026 – Present', 'Oktober 2026 – Sekarang'),
+    yearRange: l('Oct 2026 - Present', 'Okt 2026 - Sekarang'),
+    title: same('AI Engineer'),
+    company: same('Great Giant Foods (GGF)'),
+    location: l('Central Lampung Regency, Lampung, Indonesia', 'Kabupaten Lampung Tengah, Lampung, Indonesia'),
     logo: '/images/logo-ggf.png',
     track: 'ai',
-    trackLabel: 'AI & Precision Agriculture',
+    trackLabel: l('AI & Precision Agriculture', 'AI & Pertanian Presisi'),
     trackColor: 'lavender',
     status: 'active',
-    statusLabel: 'Current Role',
-    summary: 'Building an end-to-end computer vision pipeline for Guava Crystal packing on the production line. Covers detection, counting, sizing, ripeness, defect, and malformation grading with YOLO and PyTorch, serving 25,000+ fruits per day at near real-time speed.',
+    statusLabel: l('Current Role', 'Peran Saat Ini'),
+    summary: l(
+      'Building an end-to-end computer vision pipeline for Guava Crystal packing on the production line. Covers detection, counting, sizing, ripeness, defect, and malformation grading with YOLO and PyTorch, serving 25,000+ fruits per day at near real-time speed.',
+      'Membangun pipeline computer vision end-to-end untuk pengemasan Jambu Kristal di lini produksi. Mencakup deteksi, penghitungan, pengukuran ukuran, tingkat kematangan, cacat, dan grading malformasi dengan YOLO dan PyTorch, melayani 25.000+ buah per hari dengan kecepatan mendekati real-time.'
+    ),
     impactPoints: [
-      'Built an end-to-end computer vision pipeline for Guava Crystal packing: detection, counting, sizing, ripeness, defect, and malformation grading.',
-      'Detects more than 25,000 fruits per day on the packing line.',
-      'Acquired and curated more than 700 ripeness samples to train the grading model.',
-      'Redesigned and optimized the pipeline, reducing processing delay from 30 seconds to near real time (~1 second).'
+      l('Built an end-to-end computer vision pipeline for Guava Crystal packing: detection, counting, sizing, ripeness, defect, and malformation grading.', 'Membangun pipeline computer vision end-to-end untuk pengemasan Jambu Kristal: deteksi, penghitungan, pengukuran ukuran, kematangan, cacat, dan grading malformasi.'),
+      l('Detects more than 25,000 fruits per day on the packing line.', 'Mendeteksi lebih dari 25.000 buah per hari di lini pengemasan.'),
+      l('Acquired and curated more than 700 ripeness samples to train the grading model.', 'Mengumpulkan dan mengkurasi lebih dari 700 sampel kematangan untuk melatih model grading.'),
+      l('Redesigned and optimized the pipeline, reducing processing delay from 30 seconds to near real time (~1 second).', 'Merancang ulang dan mengoptimalkan pipeline sehingga waktu proses turun dari 30 detik menjadi mendekati real-time (~1 detik).'),
     ],
-    skills: ['AI Engineering', 'YOLO', 'PyTorch', 'Computer Vision', 'OpenCV', 'Precision Agriculture', 'Model Optimization'],
+    skills: [
+      same('AI Engineering'),
+      same('YOLO'),
+      same('PyTorch'),
+      same('Computer Vision'),
+      same('OpenCV'),
+      l('Precision Agriculture', 'Pertanian Presisi'),
+      l('Model Optimization', 'Optimasi Model'),
+    ],
     projectAnchor: '#projects',
-    projectAnchorText: 'View computer vision projects'
-  }
+    projectAnchorText: l('View computer vision projects', 'Lihat proyek computer vision'),
+  },
 ];
+
+const MILESTONES_BY_LANG = {
+  en: resolveLang(JOURNEY_MILESTONES, 'en'),
+  id: resolveLang(JOURNEY_MILESTONES, 'id'),
+};
 
 const NODE_OFFSETS = ['md:mt-2', 'md:mt-10', 'md:mt-0', 'md:mt-9', 'md:mt-3', 'md:mt-11', 'md:mt-1'];
 
 export function ExperienceJourneyMap() {
+  const { lang } = useLang();
+  const t = useT();
+  const tx = t.experience;
+  const milestones = MILESTONES_BY_LANG[lang];
+
   const [activeFilter, setActiveFilter] = useState<'all' | 'ai' | 'teaching'>('all');
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>('ggf');
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const filteredMilestones = JOURNEY_MILESTONES.filter((item) => {
-    if (activeFilter === 'all') return true;
-    return item.track === activeFilter;
-  });
+  const filteredMilestones = useMemo(
+    () => milestones.filter((item) => activeFilter === 'all' || item.track === activeFilter),
+    [milestones, activeFilter]
+  );
 
   const selectedMilestone =
     filteredMilestones.find((m) => m.id === selectedMilestoneId) || filteredMilestones[0];
@@ -263,8 +349,8 @@ export function ExperienceJourneyMap() {
     scrollContainerRef.current.scrollBy({ left: amount, behavior: 'smooth' });
   };
 
-  const aiCount = JOURNEY_MILESTONES.filter((m) => m.track === 'ai').length;
-  const teachingCount = JOURNEY_MILESTONES.filter((m) => m.track === 'teaching').length;
+  const aiCount = milestones.filter((m) => m.track === 'ai').length;
+  const teachingCount = milestones.filter((m) => m.track === 'teaching').length;
 
   return (
     <div className="w-full space-y-6">
@@ -277,27 +363,25 @@ export function ExperienceJourneyMap() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-display text-sm sm:text-base font-bold text-[var(--rpg-ink)]">
-                Career Timeline
+                {tx.timeline}
               </h3>
               <span className="font-code text-xs text-[var(--rpg-gold)]">
-                Role {selectedIndexInFiltered + 1} of {filteredMilestones.length}
+                {tx.roleOf(selectedIndexInFiltered + 1, filteredMilestones.length)}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
-              Select a role to see responsibilities, results, and skills used.
-            </p>
+            <p className="text-xs sm:text-sm text-[var(--rpg-ink-soft)]">{tx.hint}</p>
           </div>
         </div>
 
         <div
           role="group"
-          aria-label="Filter roles by track"
+          aria-label={tx.filterAria}
           className="flex flex-wrap items-center gap-2"
         >
           {[
-            { id: 'all', label: `All Roles (${JOURNEY_MILESTONES.length})` },
-            { id: 'ai', label: `AI & Research (${aiCount})` },
-            { id: 'teaching', label: `Mentorship (${teachingCount})` },
+            { id: 'all', label: tx.filterAll(milestones.length) },
+            { id: 'ai', label: tx.filterAi(aiCount) },
+            { id: 'teaching', label: tx.filterTeaching(teachingCount) },
           ].map((tab) => {
             const isActive = activeFilter === tab.id;
             return (
@@ -347,7 +431,7 @@ export function ExperienceJourneyMap() {
         <button
           type="button"
           onClick={() => scrollMap('left')}
-          aria-label="Scroll timeline left"
+          aria-label={tx.scrollLeft}
           className="absolute left-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -356,7 +440,7 @@ export function ExperienceJourneyMap() {
         <button
           type="button"
           onClick={() => scrollMap('right')}
-          aria-label="Scroll timeline right"
+          aria-label={tx.scrollRight}
           className="absolute right-2.5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)] transition-colors hover:bg-[var(--rpg-gold-fill)] hover:text-[var(--rpg-gold-ink)]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -384,7 +468,7 @@ export function ExperienceJourneyMap() {
                   id={`journey-node-${milestone.id}`}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`Role ${milestone.stageNumber}: ${milestone.title} at ${milestone.company}`}
+                  aria-label={tx.nodeAria(milestone.stageNumber, milestone.title, milestone.company)}
                   onClick={() => {
                     setSelectedMilestoneId(milestone.id);
                     scrollToNode(milestone.id);
@@ -401,7 +485,7 @@ export function ExperienceJourneyMap() {
                     </span>
                     {isCurrent ? (
                       <span className="rounded bg-[var(--rpg-emerald)] px-1.5 py-0.5 font-micro text-[8px] font-bold uppercase leading-none text-[var(--rpg-emerald-ink)]">
-                        NOW
+                        {tx.now}
                       </span>
                     ) : (
                       <CheckCircle2
@@ -415,7 +499,7 @@ export function ExperienceJourneyMap() {
                     <Avatar className="h-9 w-9 bg-[#ffffff]">
                       <AvatarImage
                         src={milestone.logo}
-                        alt={`${milestone.company} emblem`}
+                        alt={t.about.emblemAlt(milestone.company)}
                         className="object-contain"
                       />
                       <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#241a33]">
@@ -445,7 +529,7 @@ export function ExperienceJourneyMap() {
 
       {/* Selected role details */}
       <div className="rpg-window-gilded p-5 sm:p-6">
-        <FadeSwap swapKey={selectedMilestone.id} className="space-y-5">
+        <FadeSwap swapKey={`${selectedMilestone.id}-${lang}`} className="space-y-5">
           {/* Header Spread */}
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-3.5">
@@ -453,7 +537,7 @@ export function ExperienceJourneyMap() {
                 <Avatar className="h-11 w-11 bg-[#ffffff]">
                   <AvatarImage
                     src={selectedMilestone.logo}
-                    alt={`${selectedMilestone.company} emblem`}
+                    alt={t.about.emblemAlt(selectedMilestone.company)}
                     className="object-contain"
                   />
                   <AvatarFallback className="bg-[#ffffff] font-bold text-base text-[#241a33]">
@@ -464,7 +548,7 @@ export function ExperienceJourneyMap() {
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2 py-0.5 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
-                    STAGE 0{selectedMilestone.stageNumber}
+                    {tx.stage(selectedMilestone.stageNumber)}
                   </span>
                   <Badge variant={selectedMilestone.track === 'ai' ? 'lavender' : 'emerald'}>
                     {selectedMilestone.trackLabel}
@@ -501,7 +585,7 @@ export function ExperienceJourneyMap() {
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <h4 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                  Overview
+                  {tx.overview}
                 </h4>
                 <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
                   {selectedMilestone.summary}
@@ -511,7 +595,7 @@ export function ExperienceJourneyMap() {
               <div className="space-y-2">
                 <h4 className="flex items-center gap-1.5 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
                   <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Skills Used</span>
+                  <span>{tx.skillsUsed}</span>
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedMilestone.skills.map((skill) => (
@@ -526,7 +610,7 @@ export function ExperienceJourneyMap() {
             <div className="space-y-2.5">
               <h4 className="flex items-center gap-1.5 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-emerald)]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Key Results</span>
+                <span>{tx.keyResults}</span>
               </h4>
               <Stagger onMount step={0.07} className="space-y-2">
                 {selectedMilestone.impactPoints.map((point, index) => (
@@ -558,7 +642,7 @@ export function ExperienceJourneyMap() {
               </a>
             ) : (
               <p className="font-code text-xs text-[var(--rpg-ink-soft)]">
-                Role {selectedIndexInFiltered + 1} of {filteredMilestones.length}
+                {tx.roleOf(selectedIndexInFiltered + 1, filteredMilestones.length)}
               </p>
             )}
 
@@ -571,7 +655,7 @@ export function ExperienceJourneyMap() {
                 disabled={selectedIndexInFiltered === 0}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Previous</span>
+                <span>{tx.previous}</span>
               </Button>
               <Button
                 type="button"
@@ -580,7 +664,7 @@ export function ExperienceJourneyMap() {
                 onClick={handleNext}
                 disabled={selectedIndexInFiltered === filteredMilestones.length - 1}
               >
-                <span>Next</span>
+                <span>{tx.next}</span>
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

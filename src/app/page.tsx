@@ -44,18 +44,8 @@ import { Footer } from '@/components/footer';
 import { ExperienceJourneyMap } from '@/components/experience-journey-map';
 import { FloatingRobotButton } from '@/components/floating-robot-button';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
-import {
-  ABOUT_DATA,
-  PROJECTS_DATA,
-  PROJECT_CATEGORIES,
-  ProjectCategory,
-  SKILLS_DATA,
-  EDUCATION_DATA,
-  PUBLICATIONS_DATA,
-  CERTIFICATIONS_DATA,
-  CONTACT_DATA,
-  type SkillItem,
-} from '@/lib/data';
+import { ProjectCategory } from '@/lib/data';
+import { getContent, useContent, useLang, useT, type ResolvedProject, type ResolvedSkill } from '@/lib/i18n';
 import { useViewedItems } from '@/hooks/use-viewed-items';
 import {
   ActivePill,
@@ -85,6 +75,7 @@ const HERO_ROLE_LONGEST = HERO_ROLES[HERO_ROLE_LENGTHS.indexOf(Math.max(...HERO_
 
 /** Hero name and role. Owns its own state so typing doesn't re-render the page. */
 function HeroHeading() {
+  const t = useT();
   const name = useTypewriter(HERO_NAME.length);
   const role = useTypeLoop(HERO_ROLE_LENGTHS, { enabled: name.done });
 
@@ -96,7 +87,7 @@ function HeroHeading() {
 
   return (
     <h1 className="mx-auto mt-7 max-w-5xl text-[var(--rpg-ink)]">
-      <span className="sr-only">Feryadi Yulius, Computer Vision and AI Engineer, Data Scientist and Data Analyst</span>
+      <span className="sr-only">{t.hero.srHeading}</span>
       <span
         aria-hidden="true"
         className="block text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.98] tracking-[-0.05em]"
@@ -130,36 +121,12 @@ const HERO_TAB_TONES = ['tone-blue', 'tone-violet', 'tone-pink', 'tone-amber'] a
 
 
 
-const SKILL_BRANCHES: Array<{
-  id: Exclude<SkillGroup, 'all'>;
-  title: string;
-  subtitle: string;
-}> = [
-  {
-    id: 'agentic',
-    title: 'Agentic AI & CLI Orchestration',
-    subtitle: 'Multi-agent coding workflows, autonomous REPLs, and multi-LLM routing',
-  },
-  {
-    id: 'deeplearning',
-    title: 'Deep Learning & Computer Vision',
-    subtitle: 'Neural architectures, object detectors, and transformer ecosystems',
-  },
-  {
-    id: 'engineering',
-    title: 'Engineering & Cloud Foundations',
-    subtitle: 'Core languages, containers, version control, and reproducible notebooks',
-  },
-  {
-    id: 'analytics',
-    title: 'Analytics & Business Intelligence',
-    subtitle: 'Interactive BI dashboards, statistical modeling, and data applications',
-  },
-];
+const SKILL_BRANCH_IDS = ['agentic', 'deeplearning', 'engineering', 'analytics'] as const;
 
-const ATTRIBUTE_BRANCH_LABELS = ['Predictive Modeling', 'Vision & Language', 'Executive BI', 'Systems Optimization'];
+// Projects are matched against skills in English so the "Used in N projects" count is the same in both languages.
+const PROJECTS_EN = getContent('en').PROJECTS_DATA.projects;
 
-function countQuestsUsingSkill(skill: SkillItem): number {
+function countQuestsUsingSkill(skill: ResolvedSkill): number {
   const nameLower = skill.name.toLowerCase();
   const tokens = nameLower.includes('antigravity')
     ? ['agent', 'claude', 'opencode', 'llm', 'ai']
@@ -175,7 +142,7 @@ function countQuestsUsingSkill(skill: SkillItem): number {
     ? ['python']
     : [nameLower.replace('ultralytics ', '')];
 
-  return PROJECTS_DATA.projects.filter((project) => {
+  return PROJECTS_EN.filter((project) => {
     const text = [project.title, project.description, ...project.skills, ...project.techStack]
       .join(' ')
       .toLowerCase();
@@ -185,6 +152,22 @@ function countQuestsUsingSkill(skill: SkillItem): number {
 
 export default function Home() {
   const { isViewed, markAsViewed, isLoaded } = useViewedItems();
+  const t = useT();
+  const { lang } = useLang();
+  const {
+    ABOUT_DATA,
+    PROJECTS_DATA,
+    PROJECT_CATEGORIES,
+    SKILLS_DATA,
+    EDUCATION_DATA,
+    PUBLICATIONS_DATA,
+    CERTIFICATIONS_DATA,
+    CONTACT_DATA,
+  } = useContent();
+  const SKILL_BRANCHES = useMemo(
+    () => SKILL_BRANCH_IDS.map((id) => ({ id, ...t.skills.branches[id] })),
+    [t]
+  );
 
   const [heroProjectIdx, setHeroProjectIdx] = useState(0);
   const [questSearch, setQuestSearch] = useState('');
@@ -236,7 +219,7 @@ export default function Home() {
         .toLowerCase();
       return haystack.includes(normalizedQuestSearch);
     });
-  }, [selectedCategory, normalizedQuestSearch]);
+  }, [PROJECTS_DATA, selectedCategory, normalizedQuestSearch]);
 
   const visibleProjects = useMemo(() => {
     if (isSearchingQuests || showAllProjects) return filteredProjects;
@@ -257,12 +240,12 @@ export default function Home() {
 
   const currentCategoryInfo = useMemo(() => {
     return PROJECT_CATEGORIES.find((c) => c.id === selectedCategory) || PROJECT_CATEGORIES[0];
-  }, [selectedCategory]);
+  }, [PROJECT_CATEGORIES, selectedCategory]);
 
   const filteredSkills = useMemo(() => {
     if (selectedSkillBranch === 'all') return SKILLS_DATA.skills;
     return SKILLS_DATA.skills.filter((s) => s.group === selectedSkillBranch);
-  }, [selectedSkillBranch]);
+  }, [SKILLS_DATA, selectedSkillBranch]);
 
   useEffect(() => {
     if (filteredSkills.length > 0 && !filteredSkills.some((s) => s.name === activeSkillName)) {
@@ -293,7 +276,7 @@ export default function Home() {
   const visibleSkillBranches = useMemo(() => {
     if (selectedSkillBranch === 'all') return SKILL_BRANCHES;
     return SKILL_BRANCHES.filter((b) => b.id === selectedSkillBranch);
-  }, [selectedSkillBranch]);
+  }, [SKILL_BRANCHES, selectedSkillBranch]);
 
   const heroProjects = PROJECTS_DATA.projects.slice(0, 4);
   const heroProject = heroProjects[heroProjectIdx] ?? heroProjects[0];
@@ -320,9 +303,9 @@ export default function Home() {
             >
               <span className="tone-teal tone-chip inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-code text-[11px] font-semibold">
                 <span aria-hidden="true" className="tone-dot h-1.5 w-1.5 rounded-full" />
-                Now
+                {t.hero.now}
               </span>
-              <span className="truncate">AI Engineer at Great Giant Foods</span>
+              <span className="truncate">{t.hero.nowRole}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
             </StaggerItem>
@@ -333,9 +316,7 @@ export default function Home() {
 
             <StaggerItem>
             <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--rpg-ink-soft)]">
-              Based in Bandar Lampung. I build production computer
-              vision, deep learning, retrieval-augmented language systems, and business
-              intelligence tools.
+              {t.hero.intro}
             </p>
             </StaggerItem>
 
@@ -347,7 +328,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  aria-label="Copy email address"
+                  aria-label={t.hero.copyEmailAria}
                   className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--rpg-inset)] px-2.5 font-code text-[11px] text-[var(--rpg-ink-soft)] transition-colors hover:text-[var(--rpg-ink)] active:scale-95"
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -366,13 +347,13 @@ export default function Home() {
                       )}
                     </motion.span>
                   </AnimatePresence>
-                  <span aria-live="polite">{copiedEmail ? 'Copied' : 'Copy'}</span>
+                  <span aria-live="polite">{copiedEmail ? t.hero.copied : t.hero.copy}</span>
                 </button>
               </div>
 
               <Button asChild size="lg">
                 <a href="#projects">
-                  <span>View projects</span>
+                  <span>{t.hero.viewProjects}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </Button>
@@ -382,7 +363,7 @@ export default function Home() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[var(--tone-coral)] to-[var(--tone-amber)] text-[#ffffff]">
                     <Download className="!h-3 !w-3" aria-hidden="true" />
                   </span>
-                  <span>Download CV</span>
+                  <span>{t.nav.downloadCv}</span>
                 </a>
               </Button>
             </StaggerItem>
@@ -406,19 +387,19 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-2 border-b border-[var(--rpg-border)] px-3 py-2.5 sm:gap-3 sm:px-4">
                 <span className="hidden items-center gap-2 pl-1 pr-2 font-code text-[11px] text-[var(--rpg-ink-soft)] sm:flex">
                   <span aria-hidden="true" className="tone-pink tone-dot h-2 w-2 rounded-full" />
-                  featured
+                  {t.hero.featured}
                 </span>
 
                 <div
                   role="tablist"
-                  aria-label="Featured projects"
+                  aria-label={t.hero.featuredAria}
                   className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
                 >
                   {heroProjects.map((project, idx) => {
                     const isActive = idx === heroProjectIdx;
                     return (
                       <button
-                        key={project.title}
+                        key={project.key}
                         type="button"
                         role="tab"
                         aria-selected={isActive}
@@ -451,14 +432,14 @@ export default function Home() {
                 {heroProjectLink ? (
                   <Button asChild size="sm" variant="outline" className="shrink-0">
                     <a href={heroProjectLink} target="_blank" rel="noopener noreferrer">
-                      <span>Open project</span>
+                      <span>{t.hero.openProject}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
                 ) : (
                   <Button asChild size="sm" variant="outline" className="shrink-0">
                     <a href="#projects">
-                      <span>See details</span>
+                      <span>{t.hero.seeDetails}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
@@ -492,7 +473,7 @@ export default function Home() {
                       <span className={`${HERO_TAB_TONES[heroProjectIdx % HERO_TAB_TONES.length]} text-[var(--tone-ink)]`}>
                         {String(heroProjectIdx + 1).padStart(2, '0')}
                       </span>{' '}
-                      / {heroProject.category === 'data-science' ? 'Data Science & AI' : 'Data Analytics & BI'} · {heroProject.year}
+                      / {heroProject.category === 'data-science' ? t.category.ds : t.category.da} · {heroProject.year}
                     </p>
                     <h2 className="text-2xl font-semibold leading-tight tracking-[-0.03em] text-[var(--rpg-ink)] sm:text-[28px]">
                       {heroProject.title}
@@ -521,14 +502,14 @@ export default function Home() {
           <div className="relative mx-auto max-w-[1240px] px-4 pb-4 pt-6 sm:px-6 lg:px-8">
             <Stagger as="dl" step={0.07} className="grid grid-cols-2 gap-3 md:grid-cols-5">
               {[
-                { value: PROJECTS_DATA.projects.length, label: 'Projects', tone: 'tone-blue' },
-                { value: PUBLICATIONS_DATA.entries.length, label: 'Papers, IP and awards', tone: 'tone-violet' },
-                { value: CERTIFICATIONS_DATA.entries.length, label: 'Verified certificates', tone: 'tone-teal' },
-                { value: SKILLS_DATA.skills.length, label: 'Tools in daily use', tone: 'tone-amber' },
-                { value: '3.52', label: 'CGPA, ITERA', tone: 'tone-pink' },
+                { value: PROJECTS_DATA.projects.length, label: t.hero.facts.projects, tone: 'tone-blue' },
+                { value: PUBLICATIONS_DATA.entries.length, label: t.hero.facts.papers, tone: 'tone-violet' },
+                { value: CERTIFICATIONS_DATA.entries.length, label: t.hero.facts.certificates, tone: 'tone-teal' },
+                { value: SKILLS_DATA.skills.length, label: t.hero.facts.tools, tone: 'tone-amber' },
+                { value: '3.52', label: t.hero.facts.cgpa, tone: 'tone-pink' },
               ].map((fact, idx) => (
                 <StaggerItem
-                  key={fact.label}
+                  key={fact.tone}
                   className={`${fact.tone} tone-card lift-on-hover flex flex-col gap-1 rounded-2xl p-4 ${
                     idx === 4 ? 'col-span-2 md:col-span-1' : ''
                   }`}
@@ -553,9 +534,9 @@ export default function Home() {
           <SectionWrapper
             id="about"
             index="01"
-            eyebrow="About"
-            title={<>Background and <span className="text-accent-serif">education.</span></>}
-            description="Background, academic foundations, and core engineering specializations."
+            eyebrow={t.about.eyebrow}
+            title={<>{t.about.titlePlain}<span className="text-accent-serif">{t.about.titleAccent}</span></>}
+            description={t.about.description}
           >
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
               {/* Left: Biography + Education */}
@@ -565,7 +546,7 @@ export default function Home() {
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]">
                       <Image
                         src={ABOUT_DATA.avatar}
-                        alt="Feryadi Yulius portrait"
+                        alt={t.about.portraitAlt}
                         width={96}
                         height={96}
                         className="h-full w-full object-cover"
@@ -590,16 +571,16 @@ export default function Home() {
                 {/* Education */}
                 <div id="education" className="scroll-mt-24 space-y-3">
                   <h3 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                    Education
+                    {t.about.education}
                   </h3>
                   <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {EDUCATION_DATA.entries.map((item) => (
-                      <StaggerItem key={item.institution} className="rpg-window lift-on-hover flex items-center gap-3.5 p-4">
+                      <StaggerItem key={item.logo} className="rpg-window lift-on-hover flex items-center gap-3.5 p-4">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
                           <Avatar className="h-10 w-10 bg-[#ffffff]">
                             <AvatarImage
                               src={item.logo}
-                              alt={`${item.institution} emblem`}
+                              alt={t.about.emblemAlt(item.institution)}
                               className="object-contain"
                             />
                             <AvatarFallback className="bg-[#ffffff] font-bold text-xs text-[#241a33]">
@@ -625,14 +606,14 @@ export default function Home() {
               {/* Right: Core focus areas */}
               <div className="rpg-window-gilded p-5 sm:p-6">
                 <h3 className="font-display text-lg font-bold text-[var(--rpg-ink)]">
-                  Core focus areas
+                  {t.about.focusTitle}
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
-                  Primary engineering and analytical disciplines applied across production and research projects.
+                  {t.about.focusDescription}
                 </p>
                 <Stagger className="mt-4 space-y-3">
                   {ABOUT_DATA.stats.map((stat, idx) => (
-                    <StaggerItem key={stat.label} className="rpg-slot flex items-start justify-between gap-3 p-3.5">
+                    <StaggerItem key={idx} className="rpg-slot flex items-start justify-between gap-3 p-3.5">
                       <div className="flex items-start gap-2.5">
                         <span
                           aria-hidden="true"
@@ -643,7 +624,7 @@ export default function Home() {
                         </span>
                       </div>
                       <Badge variant={idx % 2 === 0 ? 'lavender' : 'emerald'} className="shrink-0">
-                        {ATTRIBUTE_BRANCH_LABELS[idx] || 'Core'}
+                        {t.about.focusBadges[idx] || t.about.focusBadgeFallback}
                       </Badge>
                     </StaggerItem>
                   ))}
@@ -656,9 +637,9 @@ export default function Home() {
           <SectionWrapper
             id="experience"
             index="02"
-            eyebrow="Experience"
-            title={<>Where I have <span className="text-accent-serif">worked.</span></>}
-            description="Trace my progression across industrial AI engineering, BRIN coastal research, and technical mentorship."
+            eyebrow={t.experience.eyebrow}
+            title={<>{t.experience.titlePlain}<span className="text-accent-serif">{t.experience.titleAccent}</span></>}
+            description={t.experience.description}
           >
             <ExperienceJourneyMap />
           </SectionWrapper>
@@ -667,12 +648,12 @@ export default function Home() {
           <SectionWrapper
             id="projects"
             index="03"
-            eyebrow="Projects"
+            eyebrow={t.projects.eyebrow}
             title={PROJECTS_DATA.title}
             description={PROJECTS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {filteredProjects.length} Projects
+                {t.projects.count(filteredProjects.length)}
               </span>
             }
           >
@@ -681,7 +662,7 @@ export default function Home() {
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div
                   role="tablist"
-                  aria-label="Filter projects by domain"
+                  aria-label={t.projects.filterAria}
                   className="flex flex-wrap gap-2"
                 >
                   {PROJECT_CATEGORIES.map((cat) => {
@@ -716,21 +697,21 @@ export default function Home() {
                     aria-hidden="true"
                   />
                   <label htmlFor="quest-search" className="sr-only">
-                    Search projects by title, skill, or tech stack
+                    {t.projects.searchLabel}
                   </label>
                   <input
                     id="quest-search"
                     type="text"
                     value={questSearch}
                     onChange={(e) => setQuestSearch(e.target.value)}
-                    placeholder="Search projects, YOLO, Power BI..."
+                    placeholder={t.projects.searchPlaceholder}
                     className="min-h-[44px] sm:min-h-[36px] w-full rounded-lg border border-[var(--rpg-border)] bg-[var(--rpg-surface)] pl-9 pr-9 text-xs sm:text-sm text-[var(--rpg-ink)] placeholder:text-[var(--rpg-ink-soft)]"
                   />
                   {questSearch && (
                     <button
                       type="button"
                       onClick={() => setQuestSearch('')}
-                      aria-label="Clear project search"
+                      aria-label={t.projects.clearSearch}
                       className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-gold)]"
                     >
                       <X className="h-4 w-4" />
@@ -747,10 +728,10 @@ export default function Home() {
               {filteredProjects.length === 0 ? (
                 <div className="rpg-window p-8 text-center">
                   <p className="font-display text-lg font-bold text-[var(--rpg-ink)]">
-                    No projects found for &quot;{questSearch.trim()}&quot;
+                    {t.projects.noResults(questSearch.trim())}
                   </p>
                   <p className="mt-1 text-sm text-[var(--rpg-ink-soft)]">
-                    Clear your search or select All Projects to view all {PROJECTS_DATA.projects.length} projects.
+                    {t.projects.noResultsHint(PROJECTS_DATA.projects.length)}
                   </p>
                   <div className="mt-4">
                     <Button
@@ -762,7 +743,7 @@ export default function Home() {
                       }}
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Reset filters</span>
+                      <span>{t.projects.reset}</span>
                     </Button>
                   </div>
                 </div>
@@ -770,7 +751,7 @@ export default function Home() {
                 <>
                   {/* Featured project */}
                   {featuredProject && (
-                    <FadeSwap swapKey={`${featuredProject.category}-${featuredProject.title}`}>
+                    <FadeSwap swapKey={featuredProject.key}>
                       <QuestCard
                         project={featuredProject}
                         featured
@@ -788,7 +769,7 @@ export default function Home() {
                       <AnimatePresence mode="popLayout" initial={false}>
                         {gridProjects.map((project) => (
                           <motion.div
-                            key={`${project.category}-${project.title}`}
+                            key={project.key}
                             layout
                             className="h-full"
                             initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -818,8 +799,8 @@ export default function Home() {
                         onClick={() => setShowAllProjects((prev) => !prev)}
                       >
                         {showAllProjects
-                          ? 'Show fewer projects'
-                          : `Show all ${filteredProjects.length} projects`}
+                          ? t.projects.showFewer
+                          : t.projects.showAll(filteredProjects.length)}
                       </Button>
                     </div>
                   )}
@@ -832,24 +813,24 @@ export default function Home() {
           <SectionWrapper
             id="skills"
             index="04"
-            eyebrow="Skills"
+            eyebrow={t.skills.eyebrow}
             title={SKILLS_DATA.title}
             description={SKILLS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {filteredSkills.length} Tools
+                {t.skills.count(filteredSkills.length)}
               </span>
             }
           >
             <div className="space-y-6">
               {/* Branch Selector */}
-              <div role="tablist" aria-label="Filter skills by category" className="flex flex-wrap gap-2">
+              <div role="tablist" aria-label={t.skills.filterAria} className="flex flex-wrap gap-2">
                 {[
-                  { id: 'all', label: `All (${skillBranchCounts.all})` },
-                  { id: 'agentic', label: `Agentic AI & CLI (${skillBranchCounts.agentic})` },
-                  { id: 'deeplearning', label: `Deep Learning & CV (${skillBranchCounts.deeplearning})` },
-                  { id: 'engineering', label: `Engineering & Cloud (${skillBranchCounts.engineering})` },
-                  { id: 'analytics', label: `Analytics & BI (${skillBranchCounts.analytics})` },
+                  { id: 'all', label: `${t.skills.tabs.all} (${skillBranchCounts.all})` },
+                  { id: 'agentic', label: `${t.skills.tabs.agentic} (${skillBranchCounts.agentic})` },
+                  { id: 'deeplearning', label: `${t.skills.tabs.deeplearning} (${skillBranchCounts.deeplearning})` },
+                  { id: 'engineering', label: `${t.skills.tabs.engineering} (${skillBranchCounts.engineering})` },
+                  { id: 'analytics', label: `${t.skills.tabs.analytics} (${skillBranchCounts.analytics})` },
                 ].map((tab) => {
                   const isActive = selectedSkillBranch === tab.id;
                   return (
@@ -889,7 +870,7 @@ export default function Home() {
                             <p className="text-xs text-[var(--rpg-ink-soft)]">{branch.subtitle}</p>
                           </div>
                           <span className="font-code text-xs text-[var(--rpg-gold)]">
-                            {branchSkills.length} tool{branchSkills.length > 1 ? 's' : ''}
+                            {t.skills.toolCount(branchSkills.length)}
                           </span>
                         </div>
 
@@ -920,7 +901,7 @@ export default function Home() {
                                         >
                                           <Image
                                             src={logoItem}
-                                            alt={`${skill.name} icon ${lIdx + 1}`}
+                                            alt={t.skills.iconAlt(skill.name, lIdx + 1)}
                                             width={20}
                                             height={20}
                                             unoptimized
@@ -941,7 +922,7 @@ export default function Home() {
                                       />
                                       <Image
                                         src={skill.secondaryLogo}
-                                        alt={`${skill.name} secondary`}
+                                        alt={t.skills.secondaryAlt(skill.name)}
                                         width={28}
                                         height={28}
                                         unoptimized
@@ -985,19 +966,19 @@ export default function Home() {
                 {activeSkill && (
                   <aside
                     aria-live="polite"
-                    aria-label="Skill details"
+                    aria-label={t.skills.detailsAria}
                     className="rpg-window-gilded space-y-4 p-5 lg:sticky lg:top-24"
                   >
                     <div className="flex items-center justify-between border-b border-[var(--rpg-border)] pb-3">
                       <span className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                        Skill details
+                        {t.skills.details}
                       </span>
                       <Badge variant="emerald">
-                        Used in {activeSkillQuestCount} project{activeSkillQuestCount === 1 ? '' : 's'}
+                        {t.skills.usedIn(activeSkillQuestCount)}
                       </Badge>
                     </div>
 
-                    <FadeSwap swapKey={activeSkill.name} className="space-y-4">
+                    <FadeSwap swapKey={`${activeSkill.name}-${lang}`} className="space-y-4">
                     <div className="flex items-center gap-3.5">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-2">
                         <Image
@@ -1025,7 +1006,7 @@ export default function Home() {
                     </FadeSwap>
 
                     <div className="rpg-slot p-3 text-xs text-[var(--rpg-ink-soft)]">
-                      Select a skill on the left to see what it covers and which projects use it.
+                      {t.skills.hint}
                     </div>
                   </aside>
                 )}
@@ -1037,12 +1018,12 @@ export default function Home() {
           <SectionWrapper
             id="publications"
             index="05"
-            eyebrow="Research"
+            eyebrow={t.research.eyebrow}
             title={PUBLICATIONS_DATA.title}
             description={PUBLICATIONS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-gold)]">
-                {PUBLICATIONS_DATA.entries.length} Entries
+                {t.research.count(PUBLICATIONS_DATA.entries.length)}
               </span>
             }
           >
@@ -1050,11 +1031,7 @@ export default function Home() {
               {PUBLICATIONS_DATA.entries.map((item, idx) => {
                 const publicationId = `publication-${idx}`;
                 const isPublicationViewed = isViewed(publicationId);
-                const docKind = item.journal.toLowerCase().includes('intellectual property')
-                  ? 'COPYRIGHT IP'
-                  : item.title.toLowerCase().includes('juara')
-                  ? 'COMPETITION AWARD'
-                  : 'JOURNAL PAPER';
+                const docKind = t.research.kind[item.kind];
 
                 return (
                   <StaggerItem key={publicationId}>
@@ -1065,7 +1042,7 @@ export default function Home() {
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={docKind === 'COPYRIGHT IP' ? 'emerald' : 'lavender'}>
+                          <Badge variant={item.kind === 'ip' ? 'emerald' : 'lavender'}>
                             {docKind}
                           </Badge>
                           <span className="font-code text-xs text-[var(--rpg-ink-soft)]">
@@ -1093,7 +1070,7 @@ export default function Home() {
                           className="shrink-0"
                         >
                           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Read Abstract</span>
+                          <span>{t.research.readAbstract}</span>
                         </Button>
                       </DialogTrigger>
                     </div>
@@ -1110,7 +1087,7 @@ export default function Home() {
 
                       <div className="space-y-2 text-xs sm:text-sm text-[var(--rpg-ink)]">
                         <p>
-                          <strong className="text-[var(--rpg-gold)]">Authors:</strong>{' '}
+                          <strong className="text-[var(--rpg-gold)]">{t.research.authors}</strong>{' '}
                           {item.authors.join(', ')}
                         </p>
                         {item.doi && (
@@ -1130,7 +1107,7 @@ export default function Home() {
 
                       <div className="rpg-slot p-4">
                         <h4 className="mb-1.5 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-                          Abstract
+                          {t.research.abstract}
                         </h4>
                         <p className="text-xs sm:text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
                           {item.abstract}
@@ -1142,18 +1119,18 @@ export default function Home() {
                           <Button asChild size="sm">
                             <a href={item.link} target="_blank" rel="noopener noreferrer">
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Open Publication</span>
+                              <span>{t.research.open}</span>
                             </a>
                           </Button>
                         ) : (
                           <span className="text-xs text-[var(--rpg-ink-soft)]">
-                            Competition achievement record
+                            {t.research.awardRecord}
                           </span>
                         )}
 
                         <DialogClose asChild>
                           <Button type="button" variant="outline" size="sm">
-                            Close
+                            {t.research.close}
                           </Button>
                         </DialogClose>
                       </div>
@@ -1169,12 +1146,12 @@ export default function Home() {
           <SectionWrapper
             id="certifications"
             index="06"
-            eyebrow="Certificates"
+            eyebrow={t.certificates.eyebrow}
             title={CERTIFICATIONS_DATA.title}
             description={CERTIFICATIONS_DATA.description}
             meta={
               <span className="rpg-slot px-3 py-1 font-code text-xs font-medium text-[var(--rpg-emerald)]">
-                {CERTIFICATIONS_DATA.entries.length} Verified
+                {t.certificates.count(CERTIFICATIONS_DATA.entries.length)}
               </span>
             }
           >
@@ -1205,7 +1182,7 @@ export default function Home() {
 
                   <Button asChild variant="emerald" size="sm" className="shrink-0">
                     <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      <span>Verify</span>
+                      <span>{t.certificates.verify}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
@@ -1219,7 +1196,7 @@ export default function Home() {
           <SectionWrapper
             id="contact"
             index="07"
-            eyebrow="Contact"
+            eyebrow={t.contact.eyebrow}
             title={CONTACT_DATA.title}
             description={CONTACT_DATA.description}
           >
@@ -1229,14 +1206,13 @@ export default function Home() {
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] px-2.5 py-1 font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Open to work</span>
+                    <span>{t.contact.openToWork}</span>
                   </div>
                   <h3 className="font-display text-2xl font-bold text-[var(--rpg-ink)]">
-                    Let's build something together
+                    {t.contact.heading}
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
-                    Available for AI engineering roles, computer vision pipelines, RAG/LLM
-                    prototypes, and collaborative data science research.
+                    {t.contact.body}
                   </p>
                 </div>
 
@@ -1248,7 +1224,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" />
-                      <span>Message on WhatsApp</span>
+                      <span>{t.contact.whatsapp}</span>
                     </a>
                   </Button>
 
@@ -1259,7 +1235,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
-                      <span>Send Email</span>
+                      <span>{t.contact.sendEmail}</span>
                     </a>
                   </Button>
 
@@ -1281,12 +1257,12 @@ export default function Home() {
                         {copiedEmail ? (
                           <>
                             <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>Email Copied!</span>
+                            <span>{t.contact.emailCopied}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="h-4 w-4" aria-hidden="true" />
-                            <span>Copy Email</span>
+                            <span>{t.contact.copyEmail}</span>
                           </>
                         )}
                       </motion.span>
@@ -1298,7 +1274,7 @@ export default function Home() {
               {/* Direct Communication Channels */}
               <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {CONTACT_DATA.contacts.map((contact) => (
-                  <StaggerItem key={contact.name} className="rpg-slot lift-on-hover flex items-start gap-3 p-3.5">
+                  <StaggerItem key={contact.href + contact.value} className="rpg-slot lift-on-hover flex items-start gap-3 p-3.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)]">
                       <contact.icon className="h-4 w-4" aria-hidden="true" />
                     </div>
@@ -1341,7 +1317,7 @@ export default function Home() {
 }
 
 interface QuestCardProps {
-  project: (typeof PROJECTS_DATA.projects)[number];
+  project: ResolvedProject;
   featured: boolean;
   isLoaded: boolean;
   isViewed: (id: string) => boolean;
@@ -1357,12 +1333,14 @@ function QuestCard({
   markAsViewed,
   onPointerMove,
 }: QuestCardProps) {
-  const projectId = `${project.category}-${project.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+  const t = useT();
+  const tp = t.projects;
+  const projectId = project.key;
   const isProjectViewed = isViewed(projectId);
   const videoDemo =
     'videoDemo' in project && typeof project.videoDemo === 'string' ? project.videoDemo : undefined;
   const isDS = project.category === 'data-science';
-  const categoryName = isDS ? 'Data Science & AI' : 'Data Analytics & BI';
+  const categoryName = isDS ? t.category.ds : t.category.da;
 
   return (
     <Dialog>
@@ -1391,7 +1369,7 @@ function QuestCard({
           <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
             {featured && (
               <span className="rounded-md border border-[var(--rpg-gold-border)] bg-[#0e0b1a]/90 px-2 py-0.5 font-micro text-[9px] uppercase text-[#f5a3c7]">
-                Featured
+                {tp.featuredBadge}
               </span>
             )}
             <RetroNotificationBadge isVisible={isLoaded && !isProjectViewed} size="sm" />
@@ -1411,7 +1389,7 @@ function QuestCard({
                 </span>
               )}
               <span className="text-[11px] font-semibold">
-                {project.collaboration.includes('BRIN') ? 'BRIN Alliance' : project.collaboration}
+                {project.collaboration.includes('BRIN') ? tp.brinAlliance : project.collaboration}
               </span>
             </div>
           )}
@@ -1460,7 +1438,7 @@ function QuestCard({
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
             <DialogTrigger asChild>
               <Button type="button" size="sm" onClick={() => markAsViewed(projectId)}>
-                <span>View details</span>
+                <span>{tp.viewDetails}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </DialogTrigger>
@@ -1469,7 +1447,7 @@ function QuestCard({
               <Button asChild variant="outline" size="sm">
                 <a href={project.link} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Live Demo</span>
+                  <span>{tp.liveDemo}</span>
                 </a>
               </Button>
             )}
@@ -1478,7 +1456,7 @@ function QuestCard({
               <Button asChild variant="outline" size="sm">
                 <a href={videoDemo} target="_blank" rel="noopener noreferrer">
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Video</span>
+                  <span>{tp.video}</span>
                 </a>
               </Button>
             )}
@@ -1521,7 +1499,7 @@ function QuestCard({
             )}
             <div>
               <p className="font-micro text-[9px] uppercase text-[var(--rpg-gold)]">
-                Research Collaboration Partner
+                {tp.partnerLabel}
               </p>
               <p className="text-xs sm:text-sm font-semibold text-[var(--rpg-ink)]">
                 {project.collaboration}
@@ -1534,13 +1512,13 @@ function QuestCard({
           <div className="flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-[var(--rpg-gold)]" aria-hidden="true" />
             <span>
-              <strong className="text-[var(--rpg-ink)]">Year:</strong> {project.year}
+              <strong className="text-[var(--rpg-ink)]">{tp.year}</strong> {project.year}
             </span>
           </div>
           <div className="flex items-start gap-1.5">
             <Users className="h-4 w-4 shrink-0 text-[var(--rpg-gold)]" aria-hidden="true" />
             <span>
-              <strong className="text-[var(--rpg-ink)]">Partner:</strong>{' '}
+              <strong className="text-[var(--rpg-ink)]">{tp.collaborators}</strong>{' '}
               {project.collaborators.join(', ')}
             </span>
           </div>
@@ -1551,7 +1529,7 @@ function QuestCard({
         <div className="rpg-slot grid gap-5 p-4 md:grid-cols-2">
           <div>
             <h4 className="mb-2 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
-              Key Features
+              {tp.keyFeatures}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm leading-snug text-[var(--rpg-ink)]">
               {project.keyFeatures.map((feature, fIdx) => (
@@ -1569,7 +1547,7 @@ function QuestCard({
           <div className="space-y-4">
             <div>
               <h4 className="mb-2 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-lavender)]">
-                Tech Stack
+                {tp.techStack}
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {project.techStack.map((item) => (
@@ -1582,7 +1560,7 @@ function QuestCard({
 
             <div>
               <h4 className="mb-2 font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-emerald)]">
-                Focus Domains
+                {tp.focus}
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {project.focus.map((item) => (
@@ -1611,8 +1589,8 @@ function QuestCard({
                   )}
                   <span>
                     {project.link.includes('github.com')
-                      ? 'Source Code (GitHub)'
-                      : 'Open Live App'}
+                      ? tp.sourceCode
+                      : tp.openLiveApp}
                   </span>
                 </a>
               </Button>
@@ -1624,10 +1602,10 @@ function QuestCard({
                   <LinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {project.relatedUrl1.includes('github.com')
-                      ? 'Source Code (GitHub)'
+                      ? tp.sourceCode
                       : project.relatedUrl1.includes('youtu')
-                      ? 'Watch Video Demo'
-                      : 'Related Link'}
+                      ? tp.watchDemo
+                      : tp.relatedLink}
                   </span>
                 </a>
               </Button>
@@ -1637,7 +1615,7 @@ function QuestCard({
               <Button asChild size="sm" variant="emerald">
                 <a href={videoDemo} target="_blank" rel="noopener noreferrer">
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Watch Video Demo</span>
+                  <span>{tp.watchDemo}</span>
                 </a>
               </Button>
             )}
@@ -1645,7 +1623,7 @@ function QuestCard({
 
           <DialogClose asChild>
             <Button type="button" variant="outline" size="sm">
-              Close
+              {tp.close}
             </Button>
           </DialogClose>
         </div>

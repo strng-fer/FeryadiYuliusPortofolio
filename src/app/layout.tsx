@@ -5,6 +5,7 @@ import { ThemeSync } from "@/components/theme-sync";
 import { AdaptiveCursor } from "@/components/adaptive-cursor";
 import { CursorRevealField } from "@/components/cursor-reveal-field";
 import { MotionProvider } from "@/components/motion";
+import { LanguageProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: 'Feryadi Yulius | Data Scientist & AI Engineer',
@@ -21,7 +22,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('theme');if(s==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})()`,
+            __html: `(function(){try{var s=localStorage.getItem('theme');if(s==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}var l=localStorage.getItem('lang');if(l==='id'||l==='en'){document.documentElement.lang=l}}catch(e){}})()`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +31,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <ThemeSync />
-        <MotionProvider>{children}</MotionProvider>
+        <LanguageProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </LanguageProvider>
         <Toaster />
         <CursorRevealField />
         <AdaptiveCursor />
