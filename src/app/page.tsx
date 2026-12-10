@@ -44,6 +44,7 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ExperienceJourneyMap } from '@/components/experience-journey-map';
 import { FloatingRobotButton } from '@/components/floating-robot-button';
+import { HeroBackgroundSlideshow } from '@/components/hero-background-slideshow';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
 import { ProjectCategory } from '@/lib/data';
 import { getContent, useContent, useLang, useT, type ResolvedProject, type ResolvedSkill } from '@/lib/i18n';
@@ -300,7 +301,7 @@ export default function Home() {
       <main id="main-content" className="relative">
         {/* Hero: centered statement, contact strip, then a framed project showcase over a warm horizon arc */}
         <section id="hero" className="relative overflow-hidden">
-          <div aria-hidden="true" className="bg-hero-image pointer-events-none absolute inset-0" />
+          <HeroBackgroundSlideshow />
           <div aria-hidden="true" className="bg-hero-grid pointer-events-none absolute inset-0" />
 
           <Stagger onMount step={0.08} className="relative mx-auto max-w-[1240px] px-4 pt-14 text-center sm:px-6 md:pt-20 lg:px-8">
@@ -380,7 +381,7 @@ export default function Home() {
 
           {/* Showcase window */}
           <motion.div
-            className="relative mx-auto mt-14 max-w-[1240px] px-4 sm:px-6 lg:px-8"
+            className="relative mx-auto mt-16 max-w-[1240px] px-4 sm:px-6 md:mt-36 lg:mt-48 lg:px-8"
             initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.4 }}

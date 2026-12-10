@@ -354,41 +354,58 @@
 
   /* Illustration layer under the hero grid, washed toward the page color so text stays readable */
   .bg-hero-image {
-    background-image:
-      linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 55%, transparent), color-mix(in srgb, var(--rpg-bg) 35%, transparent) 45%, var(--rpg-bg) 100%),
-      url("/images/hero-bg.jpg");
-    background-size: cover, cover;
-    background-position: center, 65% 30%;
     opacity: 0.6;
   }
 
   .dark .bg-hero-image {
-    background-image:
-      linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 75%, transparent), color-mix(in srgb, var(--rpg-bg) 60%, transparent) 45%, var(--rpg-bg) 100%),
-      url("/images/hero-bg.jpg");
     opacity: 0.55;
   }
 
-  /* Phones: the hero is tall and narrow, so "cover" zoomed into the character's face. Show the image
-     at a fixed width-based size across the top of the hero instead, and fade it out by ~420px. */
+  /* Slideshow photos stacked under the wash; only the active one is visible, the rest crossfade */
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 30%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.6s ease-in-out;
+  }
+
+  .hero-slide[data-active="true"] {
+    opacity: 1;
+  }
+
+  .hero-slide-wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 55%, transparent), color-mix(in srgb, var(--rpg-bg) 35%, transparent) 45%, var(--rpg-bg) 100%);
+  }
+
+  .dark .hero-slide-wash {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 75%, transparent), color-mix(in srgb, var(--rpg-bg) 60%, transparent) 45%, var(--rpg-bg) 100%);
+  }
+
+  /* Phones: the hero is tall and narrow, so "cover" over the whole hero zooms in too far. Keep the
+     photos in a band across the top of the hero and fade them out by ~420px. */
   @media (max-width: 767px) {
-    .bg-hero-image,
-    .dark .bg-hero-image {
-      background-size: cover, 230% auto;
-      background-position: center, 68% 0;
-      background-repeat: no-repeat;
+    .hero-slide {
+      bottom: auto;
+      height: 460px;
     }
 
-    .bg-hero-image {
-      background-image:
-        linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 45%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 30%, transparent) 200px, var(--rpg-bg) 420px),
-        url("/images/hero-bg.jpg");
+    .hero-slide-wash {
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 45%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 30%, transparent) 200px, var(--rpg-bg) 420px);
     }
 
-    .dark .bg-hero-image {
-      background-image:
-        linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 65%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 55%, transparent) 200px, var(--rpg-bg) 420px),
-        url("/images/hero-bg.jpg");
+    .dark .hero-slide-wash {
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 65%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 55%, transparent) 200px, var(--rpg-bg) 420px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
     }
   }
 
