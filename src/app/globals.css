@@ -303,6 +303,29 @@
     opacity: 0.55;
   }
 
+  /* Phones: the hero is tall and narrow, so "cover" zoomed into the character's face. Show the image
+     at a fixed width-based size across the top of the hero instead, and fade it out by ~420px. */
+  @media (max-width: 767px) {
+    .bg-hero-image,
+    .dark .bg-hero-image {
+      background-size: cover, 230% auto;
+      background-position: center, 68% 0;
+      background-repeat: no-repeat;
+    }
+
+    .bg-hero-image {
+      background-image:
+        linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 45%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 30%, transparent) 200px, var(--rpg-bg) 420px),
+        url("/images/hero-bg.jpg");
+    }
+
+    .dark .bg-hero-image {
+      background-image:
+        linear-gradient(to bottom, color-mix(in srgb, var(--rpg-bg) 65%, transparent) 0, color-mix(in srgb, var(--rpg-bg) 55%, transparent) 200px, var(--rpg-bg) 420px),
+        url("/images/hero-bg.jpg");
+    }
+  }
+
   /* Multi-hue aurora behind the showcase window */
   .hero-aurora {
     background:
@@ -530,7 +553,8 @@
 .reveal-field {
   position: fixed;
   inset: 0;
-  z-index: 2147483640;
+  /* Above page content, below the sticky header (z-50), dialogs/sheets (z-50), and the floating CV button (z-40) */
+  z-index: 30;
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
