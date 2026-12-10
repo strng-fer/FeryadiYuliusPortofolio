@@ -355,7 +355,23 @@
 .adaptive-cursor {
   pointer-events: none;
   --cursor-size: 220px;
+  /* Idle ring is ~37px whatever the lens size */
   --cursor-idle: 0.17;
+}
+
+/* Smaller laptop screens: a smaller lens so it doesn't swallow whole paragraphs */
+@media (max-width: 1440px) {
+  .adaptive-cursor {
+    --cursor-size: 180px;
+    --cursor-idle: 0.21;
+  }
+}
+
+@media (max-width: 1100px) {
+  .adaptive-cursor {
+    --cursor-size: 150px;
+    --cursor-idle: 0.25;
+  }
 }
 
 /* Tail dots and glyphs: fixed-position nodes moved only with transform/opacity (GPU-composited) */
@@ -552,4 +568,15 @@
 
 .dark .reveal-field[data-ready='true'] {
   opacity: 0.26;
+}
+
+/* Phones: content runs edge to edge, so keep the field lighter */
+@media (max-width: 767px) {
+  .reveal-field[data-ready='true'] {
+    opacity: 0.26;
+  }
+
+  .dark .reveal-field[data-ready='true'] {
+    opacity: 0.22;
+  }
 }

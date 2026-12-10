@@ -8,21 +8,20 @@ import { useEffect, useRef } from "react";
 // Distribution: particles pile up at the screen edges and in the side gutters, and thin out to almost
 // nothing over the page's content column (the 1240px container), so they stay off text and cards.
 //
+// Sizing: every size and distance scales with the viewport (see getMetrics), so the field looks the same
+// on a phone, a laptop, and a large monitor. On touch screens a finger press or drag clears the area
+// under it, then the particles ease back after the finger lifts.
+//
 // Performance: particles are indexed in a bucket grid, so the ones near the cursor are found without
 // scanning all of them. Each frame only touches those plus the ones easing back (transform/opacity).
 const BUCKET = 96;
-const RADIUS = 180;
-// Width of the page's main container (max-w-[1240px]) and how much its edge is feathered.
+// Width of the page's main container (max-w-[1240px]).
 const CONTENT_WIDTH = 1240;
-const CONTENT_FEATHER = 120;
-// Sampling attempts per pixel of screen area, and the floor density over the content column.
+// Sampling attempts per pixel of screen area.
 const ATTEMPT_DENSITY = 1 / 1500;
-const CONTENT_DENSITY = 0.015;
-// Dense clumps along the edges that make the field look piled up.
 const CLUSTERS_PER_1000PX = 4;
-const CLUSTER_SIZE = [5, 11];
-const CLUSTER_SPREAD = 46;
-const PUSH = 30;
+// How long particles stay cleared after a finger lifts.
+const TOUCH_RELEASE_MS = 450;
 const TONES = ["--tone-sky", "--tone-violet", "--tone-pink", "--tone-amber"];
 
 const GLYPHS = [
@@ -47,19 +46,53 @@ const LOGOS = [
 ];
 
 type Kind = "glyph" | "shape" | "logo";
+
+type Metrics = {
+  /** Size multiplier for particles and distances; 1 at a 1440px-wide screen. */
+  scale: number;
+  radius: number;
+  push: number;
+  clusterSpread: number;
+  clusterSize: [number, number];
+  minGutter: number;
+  feather: number;
+  /** Floor density over the content column. */
+  contentDensity: number;
+};
+
+const MOBILE_MAX = 768;
+
+function getMetrics(w: number): Metrics {
+  const mobile = w < MOBILE_MAX;
+  const scale = Math.min(1.15, Math.max(0.7, w / 1440));
+  return {
+    scale,
+    radius: mobile ? 110 : 180 * scale,
+    push: 30 * scale,
+    clusterSpread: (mobile ? 30 : 46) * scale,
+    clusterSize: mobile ? [3, 7] : [5, 11],
+    // Phone layouts use the full width with ~16px padding, so the "gutter" is just a thin edge band.
+    minGutter: mobile ? 22 : 60,
+    feather: mobile ? 36 : 120 * scale,
+    contentDensity: mobile ? 0 : 0.015,
+  };
+}
 type Particle = { el: HTMLElement; x: number; y: number; kind: Kind; rot: number; rest: string; base: number; scale: number };
 
 // 1 at the screen edge, 0 deep inside the content column. Combines distance to the nearest side,
 // distance to the top/bottom, and a soft mask over the centered content container.
-function edgeWeight(x: number, y: number, w: number, h: number): number {
+function gutterWidth(w: number, m: Metrics): number {
+  return Math.max(m.minGutter, (w - Math.min(CONTENT_WIDTH, w)) / 2);
+}
+
+function edgeWeight(x: number, y: number, w: number, h: number, m: Metrics): number {
   const sideDist = Math.min(x, w - x);
   const vertDist = Math.min(y, h - y);
-  const gutter = Math.max(60, (w - Math.min(CONTENT_WIDTH, w)) / 2);
-  const side = Math.max(0, 1 - sideDist / (gutter + CONTENT_FEATHER));
+  const side = Math.max(0, 1 - sideDist / (gutterWidth(w, m) + m.feather));
   const vert = Math.max(0, 1 - vertDist / (h * 0.22));
   const contentHalf = Math.min(CONTENT_WIDTH, w) / 2;
   const fromCenter = Math.abs(x - w / 2);
-  const outside = Math.min(1, Math.max(0, (fromCenter - contentHalf + CONTENT_FEATHER) / CONTENT_FEATHER));
+  const outside = Math.min(1, Math.max(0, (fromCenter - contentHalf + m.feather) / m.feather));
   return Math.max(side ** 1.6, vert ** 2.2 * (0.1 + 0.9 * outside));
 }
 
@@ -86,19 +119,20 @@ function gradientAt(stops: [number, number, number][], t: number): string {
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
-function createParticle(): { el: HTMLElement; kind: Kind } {
+function createParticle(scale: number): { el: HTMLElement; kind: Kind } {
   const roll = Math.random();
+  const sized = (min: number, range: number) => Math.round((min + Math.random() * range) * scale);
   if (roll < 0.45) {
     const el = document.createElement("span");
     el.className = "reveal-field__item reveal-field__glyph";
     el.textContent = pick(GLYPHS);
-    el.style.fontSize = `${12 + Math.round(Math.random() * 10)}px`;
+    el.style.fontSize = `${sized(12, 10)}px`;
     return { el, kind: "glyph" };
   }
   if (roll < 0.75) {
     const el = document.createElement("span");
     el.className = "reveal-field__item reveal-field__shape";
-    const size = 12 + Math.round(Math.random() * 10);
+    const size = sized(12, 10);
     el.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}">${pick(SHAPES)}</svg>`;
     return { el, kind: "shape" };
   }
@@ -108,7 +142,7 @@ function createParticle(): { el: HTMLElement; kind: Kind } {
   el.alt = "";
   el.decoding = "async";
   el.draggable = false;
-  const size = 16 + Math.round(Math.random() * 8);
+  const size = sized(16, 8);
   el.width = size;
   el.height = size;
   return { el, kind: "logo" };
@@ -118,9 +152,8 @@ export function CursorRevealField() {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const host = hostRef.current;
-    if (!finePointer.matches || !host) return;
+    if (!host) return;
 
     const html = document.documentElement;
     let particles: Particle[] = [];
@@ -128,6 +161,9 @@ export function CursorRevealField() {
     let cols = 0;
     let rows = 0;
     let affected = new Set<number>();
+    let metrics = getMetrics(window.innerWidth);
+    let builtW = 0;
+    let builtH = 0;
     const pointer = { x: -9999, y: -9999 };
     let frame = 0;
     let pending = false;
@@ -148,6 +184,9 @@ export function CursorRevealField() {
       affected = new Set();
       const w = window.innerWidth;
       const h = window.innerHeight;
+      builtW = w;
+      builtH = h;
+      const m = (metrics = getMetrics(w));
       cols = Math.ceil(w / BUCKET) + 1;
       rows = Math.ceil(h / BUCKET) + 1;
       buckets = Array.from({ length: cols * rows }, () => []);
@@ -156,7 +195,7 @@ export function CursorRevealField() {
 
       const add = (x: number, y: number, edge: number) => {
         if (x < -20 || y < -20 || x > w + 20 || y > h + 20) return;
-        const { el, kind } = createParticle();
+        const { el, kind } = createParticle(m.scale);
         // Particles near the edge are larger and stronger; the few over content are small and faint.
         const scale = 0.75 + edge * 0.6;
         const base = Math.min(1, 0.35 + edge * 0.75);
@@ -179,15 +218,15 @@ export function CursorRevealField() {
       for (let n = 0; n < attempts; n++) {
         const x = Math.random() * w;
         const y = Math.random() * h;
-        const edge = edgeWeight(x, y, w, h);
-        if (Math.random() < Math.max(CONTENT_DENSITY, edge)) add(x, y, edge);
+        const edge = edgeWeight(x, y, w, h, m);
+        if (Math.random() < Math.max(m.contentDensity, edge)) add(x, y, edge);
       }
 
       // Clumps hugging the left, right, top, and bottom edges.
       const clusters = Math.round(((w + h) / 1000) * CLUSTERS_PER_1000PX);
       for (let n = 0; n < clusters; n++) {
         const side = Math.random();
-        const gutter = Math.max(60, (w - Math.min(CONTENT_WIDTH, w)) / 2);
+        const gutter = gutterWidth(w, m);
         let cx: number;
         let cy: number;
         if (side < 0.7) {
@@ -200,11 +239,12 @@ export function CursorRevealField() {
           cx = Math.random() < 0.5 ? Math.random() * w * 0.3 : w - Math.random() * w * 0.3;
           cy = Math.random() < 0.5 ? Math.random() * 40 : h - Math.random() * 40;
         }
-        const count = CLUSTER_SIZE[0] + Math.floor(Math.random() * (CLUSTER_SIZE[1] - CLUSTER_SIZE[0] + 1));
+        const [minSize, maxSize] = m.clusterSize;
+        const count = minSize + Math.floor(Math.random() * (maxSize - minSize + 1));
         for (let k = 0; k < count; k++) {
-          const x = cx + gaussian() * CLUSTER_SPREAD;
-          const y = cy + gaussian() * CLUSTER_SPREAD;
-          add(x, y, Math.max(0.5, edgeWeight(x, y, w, h)));
+          const x = cx + gaussian() * m.clusterSpread;
+          const y = cy + gaussian() * m.clusterSpread;
+          add(x, y, Math.max(0.5, edgeWeight(x, y, w, h, m)));
         }
       }
 
@@ -214,6 +254,7 @@ export function CursorRevealField() {
 
     const update = () => {
       pending = false;
+      const { radius: RADIUS, push: PUSH } = metrics;
       const next = new Set<number>();
       const c0 = Math.max(0, Math.floor((pointer.x - RADIUS) / BUCKET));
       const c1 = Math.min(cols - 1, Math.floor((pointer.x + RADIUS) / BUCKET));
@@ -266,10 +307,29 @@ export function CursorRevealField() {
       schedule();
     };
 
+    // Touch: a press or drag clears the area under the finger; particles return shortly after release.
+    let releaseTimer = 0;
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      window.clearTimeout(releaseTimer);
+      pointer.x = t.clientX;
+      pointer.y = t.clientY;
+      schedule();
+    };
+    const onTouchEnd = () => {
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(onLeave, TOUCH_RELEASE_MS);
+    };
+
+    // Mobile browsers fire resize when the address bar shows or hides while scrolling. Rebuilding then
+    // would reshuffle every particle, so only rebuild on a width change or a large height change.
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(build, 150);
+      resizeTimer = window.setTimeout(() => {
+        if (window.innerWidth !== builtW || Math.abs(window.innerHeight - builtH) > 160) build();
+      }, 150);
     };
 
     build();
@@ -278,12 +338,21 @@ export function CursorRevealField() {
     themeObserver.observe(html, { attributes: true, attributeFilter: ["class"] });
 
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("resize", onResize);
     html.addEventListener("pointerleave", onLeave);
 
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(resizeTimer);
+      window.clearTimeout(releaseTimer);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       themeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", onResize);
