@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeSync } from "@/components/theme-sync";
 import { AdaptiveCursor } from "@/components/adaptive-cursor";
+import { CursorRevealField } from "@/components/cursor-reveal-field";
 
 export const metadata: Metadata = {
   title: 'Feryadi Yulius | Data Scientist & AI Engineer',
@@ -30,6 +31,7 @@ export default function RootLayout({
         <ThemeSync />
         {children}
         <Toaster />
+        <CursorRevealField />
         <AdaptiveCursor />
       </body>
     </html>

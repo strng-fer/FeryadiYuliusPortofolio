@@ -358,12 +358,38 @@
   --cursor-idle: 0.17;
 }
 
-.adaptive-cursor__trail {
+/* Tail dots and glyphs: fixed-position nodes moved only with transform/opacity (GPU-composited) */
+.adaptive-cursor__tail,
+.adaptive-cursor__glyph {
   position: fixed;
-  inset: 0;
+  left: 0;
+  top: 0;
   z-index: 2147483646;
   pointer-events: none;
   mix-blend-mode: difference;
+  will-change: transform, opacity;
+}
+
+.adaptive-cursor__tail {
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.adaptive-cursor[data-visible='true'] .adaptive-cursor__tail {
+  opacity: 1;
+}
+
+.adaptive-cursor__glyph {
+  opacity: 0;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Yu Gothic", "Meiryo", "Microsoft YaHei", "Malgun Gothic", "Noto Sans JP", "Noto Sans SC", "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+  /* Center the glyph on its spawn point without measuring it in JS */
+  translate: -50% -50%;
 }
 
 .adaptive-cursor__ring,
@@ -385,7 +411,7 @@
   opacity: 1;
 }
 
-.adaptive-cursor[data-state='native'] :is(.adaptive-cursor__ring, .adaptive-cursor__dot, .adaptive-cursor__trail) {
+.adaptive-cursor[data-state='native'] :is(.adaptive-cursor__ring, .adaptive-cursor__dot, .adaptive-cursor__tail, .adaptive-cursor__glyph) {
   opacity: 0;
 }
 
@@ -483,4 +509,47 @@
   .adaptive-cursor__hud {
     animation: none;
   }
+}
+/* Full-screen particle field over the page; particles near the cursor fade away (see cursor-reveal-field.tsx) */
+.reveal-field {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Wrapper opacity sets how strong the whole field looks; each item fades on its own near the cursor */
+.reveal-field__item {
+  position: absolute;
+  display: block;
+  opacity: 1;
+  user-select: none;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.reveal-field__glyph {
+  font-family: "JetBrains Mono", "Yu Gothic", "Meiryo", "Microsoft YaHei", "Malgun Gothic", "Noto Sans JP", "Noto Sans KR", ui-monospace, monospace;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reveal-field__shape svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reveal-field[data-ready='true'] {
+  opacity: 0.32;
+}
+
+.dark .reveal-field[data-ready='true'] {
+  opacity: 0.26;
 }

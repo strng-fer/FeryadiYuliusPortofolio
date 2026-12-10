@@ -8,20 +8,45 @@ const INVERT_TARGETS =
 // Elements where the native text caret should stay and the custom cursor steps aside.
 const NATIVE_TARGETS = "input, textarea, select, [contenteditable='true'], [data-cursor='native']";
 
-// Tail: a tapered white stroke that starts at the center dot's width and shrinks over TAIL_MS,
-// plus a few fine specks. Drawn white on a mix-blend-mode: difference canvas, like the ring and dot.
-const TAIL_MS = 260;
-const TAIL_HEAD_WIDTH = 6;
-const MAX_SPECKS = 40;
+// Glyph particles: digits, symbols, CJK, Hangul, emoji, and math marks thrown off the cursor.
+const GLYPHS = [
+  "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+  "#", "$", "%", "@", "&", "*", "(", ")", "!", "?", "+", "=", "/", "^", "~", "<", ">",
+  "∑", "π", "∞", "λ", "Δ", "→", "◆", "●", "■", "★",
+  "日", "本", "語", "未", "来", "夢", "光", "風", "火", "水",
+  "龍", "道", "愛", "空", "力",
+  "ア", "カ", "ン", "ワ", "キ", "ラ", "ツ", "ヨ", "ナ",
+  "가", "한", "글", "꿈", "빛", "별",
+  "✨", "🔥", "⚡", "💫", "🚀", "🌸", "⭐", "🎯",
+];
+const GLYPH_SIZES = [14, 18, 22, 26];
 
-type Point = { x: number; y: number; t: number };
-type Speck = { x: number; y: number; vx: number; vy: number; life: number; size: number };
+// Everything is a fixed pool of DOM nodes moved only with transform/opacity, so the GPU
+// composites them without repainting the page. No full-screen canvas.
+const GLYPH_POOL = 24;
+const TAIL_DOTS = 12;
+const TAIL_HEAD = 10;
+const SPAWN_INTERVAL_MS = 45;
+
+type Glyph = {
+  el: HTMLSpanElement;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  spin: number;
+  life: number;
+  decay: number;
+  alive: boolean;
+};
 
 export function AdaptiveCursor() {
   const rootRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const tailRef = useRef<HTMLDivElement>(null);
+  const glyphRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -31,35 +56,131 @@ export function AdaptiveCursor() {
     const root = rootRef.current;
     const ring = ringRef.current;
     const dot = dotRef.current;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!root || !ring || !dot || !canvas || !ctx) return;
+    const tailHost = tailRef.current;
+    const glyphHost = glyphRef.current;
+    if (!root || !ring || !dot || !tailHost || !glyphHost) return;
 
     const html = document.documentElement;
     html.classList.add("has-adaptive-cursor");
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
     const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     const ringPos = { ...target };
     const last = { ...target };
-    const points: Point[] = [];
-    const specks: Speck[] = [];
+
+    // Tail: a chain of dots, each easing toward the one ahead, shrinking toward the end.
+    const tail = Array.from(tailHost.children as HTMLCollectionOf<HTMLElement>).map((el, i) => {
+      const scale = 1 - i / TAIL_DOTS;
+      el.style.width = el.style.height = `${TAIL_HEAD}px`;
+      el.style.margin = `${-TAIL_HEAD / 2}px 0 0 ${-TAIL_HEAD / 2}px`;
+      return { el, x: target.x, y: target.y, scale };
+    });
+
+    const glyphs: Glyph[] = Array.from(glyphHost.children as HTMLCollectionOf<HTMLSpanElement>).map((el) => ({
+      el,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      spin: 0,
+      life: 0,
+      decay: 0,
+      alive: false,
+    }));
+    let nextGlyph = 0;
+
     let frame = 0;
+    let running = false;
     let visible = false;
+    let lastSpawn = 0;
+    let lastTarget: Element | null = null;
 
     const setState = (el: Element | null) => {
+      // Pointer moves fire far more often than the hovered element changes.
+      if (el === lastTarget) return;
+      lastTarget = el;
       const native = !!el?.closest(NATIVE_TARGETS);
       const invert = !native && !!el?.closest(INVERT_TARGETS);
       root.dataset.state = native ? "native" : invert ? "invert" : "idle";
+    };
+
+    const spawnGlyph = (x: number, y: number, speed: number) => {
+      const g = glyphs[nextGlyph];
+      nextGlyph = (nextGlyph + 1) % glyphs.length;
+      const angle = Math.random() * Math.PI * 2;
+      const drift = 0.5 + Math.random() * 1.2 + Math.min(speed, 40) * 0.02;
+      g.x = x + (Math.random() - 0.5) * 10;
+      g.y = y + (Math.random() - 0.5) * 10;
+      g.vx = Math.cos(angle) * drift;
+      g.vy = Math.sin(angle) * drift - 0.3;
+      g.rot = Math.random() * 360;
+      g.spin = (Math.random() - 0.5) * 6;
+      g.life = 1;
+      g.decay = 0.018 + Math.random() * 0.014;
+      g.alive = true;
+      // Text and size change only here, at spawn, never inside the animation loop.
+      g.el.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      g.el.style.fontSize = `${GLYPH_SIZES[Math.floor(Math.random() * GLYPH_SIZES.length)]}px`;
+    };
+
+    const tick = () => {
+      let busy = false;
+
+      const ease = reduceMotion ? 1 : 0.18;
+      const dx = target.x - ringPos.x;
+      const dy = target.y - ringPos.y;
+      if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+        ringPos.x += dx * ease;
+        ringPos.y += dy * ease;
+        ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
+        busy = true;
+      }
+
+      let leadX = target.x;
+      let leadY = target.y;
+      for (const t of tail) {
+        const tx = leadX - t.x;
+        const ty = leadY - t.y;
+        if (Math.abs(tx) > 0.1 || Math.abs(ty) > 0.1) {
+          t.x += tx * 0.45;
+          t.y += ty * 0.45;
+          t.el.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(${t.scale})`;
+          busy = true;
+        }
+        leadX = t.x;
+        leadY = t.y;
+      }
+
+      for (const g of glyphs) {
+        if (!g.alive) continue;
+        g.life -= g.decay;
+        if (g.life <= 0) {
+          g.alive = false;
+          g.el.style.opacity = "0";
+          continue;
+        }
+        g.x += g.vx;
+        g.y += g.vy;
+        g.vx *= 0.97;
+        g.vy *= 0.97;
+        g.rot += g.spin;
+        g.el.style.transform = `translate3d(${g.x}px, ${g.y}px, 0) rotate(${g.rot}deg) scale(${0.6 + g.life * 0.4})`;
+        g.el.style.opacity = `${Math.min(1, g.life * 1.2)}`;
+        busy = true;
+      }
+
+      // Sleep when nothing is moving; the next pointermove wakes the loop.
+      if (busy) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
+    };
+
+    const wake = () => {
+      if (running) return;
+      running = true;
+      frame = requestAnimationFrame(tick);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -70,27 +191,25 @@ export function AdaptiveCursor() {
         visible = true;
         ringPos.x = last.x = e.clientX;
         ringPos.y = last.y = e.clientY;
+        for (const t of tail) {
+          t.x = e.clientX;
+          t.y = e.clientY;
+        }
         root.dataset.visible = "true";
       }
       setState(e.target as Element);
 
       if (root.dataset.state !== "native") {
-        points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+        const now = performance.now();
         const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y);
-        if (speed > 8 && specks.length < MAX_SPECKS && Math.random() < 0.5) {
-          const angle = Math.random() * Math.PI * 2;
-          specks.push({
-            x: e.clientX,
-            y: e.clientY,
-            vx: Math.cos(angle) * 0.35,
-            vy: Math.sin(angle) * 0.35,
-            life: 1,
-            size: 0.8 + Math.random() * 0.9,
-          });
+        if (speed > 4 && now - lastSpawn > SPAWN_INTERVAL_MS && Math.random() < Math.min(0.9, speed / 25)) {
+          spawnGlyph(e.clientX, e.clientY, speed);
+          lastSpawn = now;
         }
       }
       last.x = e.clientX;
       last.y = e.clientY;
+      wake();
     };
 
     const onDown = () => (root.dataset.pressed = "true");
@@ -98,66 +217,11 @@ export function AdaptiveCursor() {
     const onLeave = () => {
       visible = false;
       root.dataset.visible = "false";
-      points.length = 0;
     };
-
-    const drawTail = (now: number) => {
-      while (points.length && now - points[0].t > TAIL_MS) points.shift();
-      if (points.length < 2) return;
-
-      ctx.strokeStyle = "#fff";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1];
-        const b = points[i];
-        // 0 at the oldest point, 1 at the cursor; eased so the tail thins quickly.
-        const k = 1 - (now - b.t) / TAIL_MS;
-        if (k <= 0) continue;
-        ctx.lineWidth = TAIL_HEAD_WIDTH * k * k;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-    };
-
-    const drawSpecks = () => {
-      ctx.fillStyle = "#fff";
-      for (let i = specks.length - 1; i >= 0; i--) {
-        const s = specks[i];
-        s.life -= 0.022;
-        if (s.life <= 0) {
-          specks.splice(i, 1);
-          continue;
-        }
-        s.x += s.vx;
-        s.y += s.vy;
-        ctx.globalAlpha = s.life;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    };
-
-    const tick = (now: number) => {
-      const ease = reduceMotion ? 1 : 0.18;
-      ringPos.x += (target.x - ringPos.x) * ease;
-      ringPos.y += (target.y - ringPos.y) * ease;
-      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
-
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      drawTail(now);
-      drawSpecks();
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("resize", resize);
     html.addEventListener("pointerleave", onLeave);
 
     return () => {
@@ -165,7 +229,6 @@ export function AdaptiveCursor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("resize", resize);
       html.removeEventListener("pointerleave", onLeave);
       html.classList.remove("has-adaptive-cursor");
     };
@@ -173,7 +236,16 @@ export function AdaptiveCursor() {
 
   return (
     <div ref={rootRef} aria-hidden="true" className="adaptive-cursor" data-state="idle" data-visible="false">
-      <canvas ref={canvasRef} className="adaptive-cursor__trail" />
+      <div ref={tailRef}>
+        {Array.from({ length: TAIL_DOTS }, (_, i) => (
+          <div key={i} className="adaptive-cursor__tail" />
+        ))}
+      </div>
+      <div ref={glyphRef}>
+        {Array.from({ length: GLYPH_POOL }, (_, i) => (
+          <span key={i} className="adaptive-cursor__glyph" />
+        ))}
+      </div>
       <div ref={ringRef} className="adaptive-cursor__ring">
         <div className="adaptive-cursor__lens" />
         <svg className="adaptive-cursor__hud" viewBox="0 0 100 100">
