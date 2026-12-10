@@ -216,6 +216,72 @@
     opacity: 1;
   }
 
+  /* Small lift on hover for cards the user can act on or read in detail */
+  .lift-on-hover {
+    transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .lift-on-hover:hover {
+      translate: 0 -3px;
+      box-shadow: 0 14px 30px -18px rgba(18, 20, 23, 0.35);
+    }
+
+    /* Project screenshots zoom slightly while their card is hovered */
+    .card-media img {
+      transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lift-on-hover:hover .card-media img {
+      scale: 1.045;
+    }
+
+    /* Direction arrows nudge toward where the link goes */
+    a:hover > .lucide-arrow-right,
+    button:hover > .lucide-arrow-right,
+    button:hover > .lucide-chevron-right,
+    a:hover > .lucide-arrow-up-right {
+      translate: 2px 0;
+    }
+
+    a:hover > .lucide-arrow-up-right {
+      translate: 2px -2px;
+    }
+  }
+
+  .lucide-arrow-right,
+  .lucide-arrow-up-right,
+  .lucide-chevron-right {
+    transition: translate 0.2s ease;
+  }
+
+  /* Typewriter caret for the hero heading. Zero-width anchor so the text never shifts. */
+  .typing-caret-anchor {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0.8em;
+  }
+
+  .typing-caret {
+    position: absolute;
+    left: 0.05em;
+    top: -0.02em;
+    bottom: -0.12em;
+    width: max(2px, 0.06em);
+    border-radius: 1px;
+    background: var(--rpg-ink);
+  }
+
+  /* Caret blinks while a phrase is fully typed and waiting to be deleted */
+  .typing-caret-blink {
+    animation: typing-caret-blink 1s steps(1) infinite;
+  }
+
+  @keyframes typing-caret-blink {
+    50% { opacity: 0; }
+  }
+
   .rpg-pixel-art {
     image-rendering: pixelated;
   }
@@ -361,6 +427,18 @@
   .rpg-card-sheen,
   .rpg-card-sheen::after {
     transition: none;
+  }
+  .lift-on-hover,
+  .card-media img,
+  .lucide-arrow-right,
+  .lucide-arrow-up-right,
+  .lucide-chevron-right {
+    transition: none;
+  }
+  .lift-on-hover:hover,
+  .lift-on-hover:hover .card-media img {
+    translate: none;
+    scale: none;
   }
 }
 

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeSync } from "@/components/theme-sync";
 import { AdaptiveCursor } from "@/components/adaptive-cursor";
 import { CursorRevealField } from "@/components/cursor-reveal-field";
+import { MotionProvider } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: 'Feryadi Yulius | Data Scientist & AI Engineer',
@@ -29,7 +30,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <ThemeSync />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Toaster />
         <CursorRevealField />
         <AdaptiveCursor />

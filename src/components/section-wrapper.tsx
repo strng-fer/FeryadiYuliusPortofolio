@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion";
 
 // Full class names so Tailwind keeps them.
 const TONES = ['tone-blue', 'tone-violet', 'tone-coral', 'tone-teal', 'tone-amber', 'tone-pink', 'tone-sky'] as const;
@@ -33,7 +34,7 @@ export function SectionWrapper({
 
   return (
     <section id={id} className={cn("scroll-mt-24 py-14 md:py-20", tone, className)}>
-      <div className="mb-9 grid grid-cols-1 gap-4 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10">
+      <Reveal className="mb-9 grid grid-cols-1 gap-4 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10">
         <div className="space-y-3">
           {(index || eyebrow) && (
             <p className="flex items-center gap-2.5 font-code text-xs font-medium text-[var(--rpg-ink-soft)]">
@@ -54,9 +55,9 @@ export function SectionWrapper({
           )}
           {meta && <div>{meta}</div>}
         </div>
-      </div>
+      </Reveal>
 
-      <div>{children}</div>
+      <Reveal delay={0.08}>{children}</Reveal>
     </section>
   );
 }

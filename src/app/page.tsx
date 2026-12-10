@@ -57,6 +57,72 @@ import {
   type SkillItem,
 } from '@/lib/data';
 import { useViewedItems } from '@/hooks/use-viewed-items';
+import {
+  ActivePill,
+  AnimatePresence,
+  CountUp,
+  EASE_OUT,
+  FadeSwap,
+  Stagger,
+  StaggerItem,
+  TypedSegment,
+  TypingCaret,
+  motion,
+  useTypeLoop,
+  useTypewriter,
+} from '@/components/motion';
+
+// Hero heading. The name types once; the role line cycles through these, forever.
+// `accent` is the part set in the italic serif.
+const HERO_NAME = 'Feryadi Yulius';
+const HERO_ROLES = [
+  { plain: 'Data Scientist & ', accent: 'AI Engineer' },
+  { plain: 'Data ', accent: 'Analyst' },
+] as const;
+const HERO_ROLE_LENGTHS = HERO_ROLES.map((r) => r.plain.length + r.accent.length);
+// The longest role sits invisibly under the typed one so the hero height never jumps.
+const HERO_ROLE_LONGEST = HERO_ROLES[HERO_ROLE_LENGTHS.indexOf(Math.max(...HERO_ROLE_LENGTHS))];
+
+/** Hero name and role. Owns its own state so typing doesn't re-render the page. */
+function HeroHeading() {
+  const name = useTypewriter(HERO_NAME.length);
+  const role = useTypeLoop(HERO_ROLE_LENGTHS, { enabled: name.done });
+
+  const current = HERO_ROLES[role.index];
+  const typedPlain = current.plain.slice(0, Math.min(role.count, current.plain.length));
+  const typedAccent = current.accent.slice(0, Math.max(0, role.count - current.plain.length));
+  const roleCaret = name.done && role.animated ? <TypingCaret blink={role.phase === 'holding'} /> : null;
+  const caretInAccent = role.count > current.plain.length;
+
+  return (
+    <h1 className="mx-auto mt-7 max-w-5xl text-[var(--rpg-ink)]">
+      <span className="sr-only">Feryadi Yulius, Data Scientist, AI Engineer and Data Analyst</span>
+      <span
+        aria-hidden="true"
+        className="block text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.98] tracking-[-0.05em]"
+      >
+        <TypedSegment text={HERO_NAME} start={0} count={name.count} caret={name.animated && !name.done} />
+      </span>
+      <span
+        aria-hidden="true"
+        className="mt-4 grid text-[clamp(1.35rem,3.4vw,2.6rem)] font-medium leading-tight tracking-[-0.03em] text-[var(--rpg-ink-soft)]"
+      >
+        <span className="invisible [grid-area:1/1]">
+          {HERO_ROLE_LONGEST.plain}
+          <span className="text-accent-serif whitespace-nowrap text-[1.12em]">{HERO_ROLE_LONGEST.accent}</span>
+        </span>
+        <span className="[grid-area:1/1]">
+          {typedPlain}
+          {!caretInAccent && roleCaret}
+          <span className="text-accent-serif whitespace-nowrap text-[1.12em]">
+            {typedAccent}
+            {caretInAccent && roleCaret}
+          </span>
+        </span>
+      </span>
+    </h1>
+  );
+}
 
 type SkillGroup = 'all' | 'agentic' | 'deeplearning' | 'engineering' | 'analytics';
 
@@ -246,7 +312,8 @@ export default function Home() {
           <div aria-hidden="true" className="bg-hero-image pointer-events-none absolute inset-0" />
           <div aria-hidden="true" className="bg-hero-grid pointer-events-none absolute inset-0" />
 
-          <div className="relative mx-auto max-w-[1240px] px-4 pt-14 text-center sm:px-6 md:pt-20 lg:px-8">
+          <Stagger onMount step={0.08} className="relative mx-auto max-w-[1240px] px-4 pt-14 text-center sm:px-6 md:pt-20 lg:px-8">
+            <StaggerItem>
             <a
               href="#experience"
               className="mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--rpg-border-hi)] bg-[var(--rpg-surface)] py-1 pl-1 pr-3.5 text-[13px] text-[var(--rpg-ink-soft)] shadow-sm transition-colors hover:text-[var(--rpg-ink)]"
@@ -258,24 +325,21 @@ export default function Home() {
               <span className="truncate">AI Engineer at Great Giant Foods</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
+            </StaggerItem>
 
-            <h1 className="mx-auto mt-7 max-w-5xl text-[var(--rpg-ink)]">
-              <span className="block text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-                Feryadi Yulius
-              </span>
-              <span className="mt-4 block text-[clamp(1.35rem,3.4vw,2.6rem)] font-medium leading-tight tracking-[-0.03em] text-[var(--rpg-ink-soft)]">
-                Data Scientist &amp;{' '}
-                <span className="text-accent-serif whitespace-nowrap text-[1.12em]">AI Engineer</span>
-              </span>
-            </h1>
+            <StaggerItem>
+            <HeroHeading />
+            </StaggerItem>
 
+            <StaggerItem>
             <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--rpg-ink-soft)]">
               Based in Bandar Lampung. I build production computer
               vision, deep learning, retrieval-augmented language systems, and business
               intelligence tools.
             </p>
+            </StaggerItem>
 
-            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <StaggerItem className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-[var(--rpg-border-hi)] bg-[var(--rpg-surface)] py-1 pl-3.5 pr-1 shadow-sm">
                 <span className="truncate font-code text-[13px] text-[var(--rpg-ink)]">
                   feryadiyulius24@gmail.com
@@ -284,13 +348,24 @@ export default function Home() {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--rpg-inset)] px-2.5 font-code text-[11px] text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-ink)]"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--rpg-inset)] px-2.5 font-code text-[11px] text-[var(--rpg-ink-soft)] transition-colors hover:text-[var(--rpg-ink)] active:scale-95"
                 >
-                  {copiedEmail ? (
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={copiedEmail ? 'check' : 'copy'}
+                      className="inline-flex"
+                      initial={{ scale: 0.4, opacity: 0, rotate: -30 }}
+                      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                      exit={{ scale: 0.4, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 26 }}
+                    >
+                      {copiedEmail ? (
+                        <Check className="h-3.5 w-3.5 text-[var(--rpg-emerald)]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
                   <span aria-live="polite">{copiedEmail ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -310,12 +385,17 @@ export default function Home() {
                   <span>Download CV</span>
                 </a>
               </Button>
-            </div>
+            </StaggerItem>
 
-          </div>
+          </Stagger>
 
           {/* Showcase window */}
-          <div className="relative mx-auto mt-14 max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <motion.div
+            className="relative mx-auto mt-14 max-w-[1240px] px-4 sm:px-6 lg:px-8"
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.4 }}
+          >
             <div
               aria-hidden="true"
               className="hero-aurora pointer-events-none absolute inset-x-0 -top-20 h-[420px]"
@@ -343,20 +423,26 @@ export default function Home() {
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => setHeroProjectIdx(idx)}
-                        className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors sm:min-h-[34px] ${
+                        className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors sm:min-h-[34px] ${
                           isActive
-                            ? 'border-[var(--rpg-border-hi)] bg-[var(--rpg-inset)] font-medium text-[var(--rpg-ink)]'
+                            ? 'border-transparent font-medium text-[var(--rpg-ink)]'
                             : 'border-transparent text-[var(--rpg-ink-soft)] hover:text-[var(--rpg-ink)]'
                         }`}
                       >
+                        {isActive && (
+                          <ActivePill
+                            layoutId="hero-tab"
+                            className="absolute -inset-px rounded-lg border border-[var(--rpg-border-hi)] bg-[var(--rpg-inset)]"
+                          />
+                        )}
                         <span
-                          className={`${HERO_TAB_TONES[idx % HERO_TAB_TONES.length]} font-code text-[11px] ${
+                          className={`${HERO_TAB_TONES[idx % HERO_TAB_TONES.length]} relative font-code text-[11px] ${
                             isActive ? 'text-[var(--tone-ink)]' : ''
                           }`}
                         >
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="max-w-[180px] truncate">{project.title}</span>
+                        <span className="relative max-w-[180px] truncate">{project.title}</span>
                       </button>
                     );
                   })}
@@ -382,16 +468,26 @@ export default function Home() {
               {heroProject && (
                 <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr]">
                   <div className="relative aspect-[16/10] overflow-hidden bg-[var(--rpg-inset)] md:aspect-auto md:min-h-[380px]">
-                    <Image
-                      src={heroProject.image}
-                      alt={heroProject.title}
-                      fill
-                      sizes="(min-width: 768px) 60vw, 100vw"
-                      priority
-                      className="object-cover"
-                    />
+                    <FadeSwap
+                      swapKey={heroProjectIdx}
+                      from={{ opacity: 0, scale: 1.04 }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={heroProject.image}
+                        alt={heroProject.title}
+                        fill
+                        sizes="(min-width: 768px) 60vw, 100vw"
+                        priority
+                        className="object-cover"
+                      />
+                    </FadeSwap>
                   </div>
-                  <div className="flex flex-col gap-4 border-t border-[var(--rpg-border)] p-5 text-left sm:p-7 md:border-l md:border-t-0">
+                  <FadeSwap
+                    swapKey={heroProjectIdx}
+                    from={{ opacity: 0, x: 14 }}
+                    className="flex flex-col gap-4 border-t border-[var(--rpg-border)] p-5 text-left sm:p-7 md:border-l md:border-t-0"
+                  >
                     <p className="font-code text-xs text-[var(--rpg-ink-soft)]">
                       <span className={`${HERO_TAB_TONES[heroProjectIdx % HERO_TAB_TONES.length]} text-[var(--tone-ink)]`}>
                         {String(heroProjectIdx + 1).padStart(2, '0')}
@@ -414,16 +510,16 @@ export default function Home() {
                         </span>
                       ))}
                     </div>
-                  </div>
+                  </FadeSwap>
                 </div>
               )}
             </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Fact cards */}
           <div className="relative mx-auto max-w-[1240px] px-4 pb-4 pt-6 sm:px-6 lg:px-8">
-            <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <Stagger as="dl" step={0.07} className="grid grid-cols-2 gap-3 md:grid-cols-5">
               {[
                 { value: PROJECTS_DATA.projects.length, label: 'Projects', tone: 'tone-blue' },
                 { value: PUBLICATIONS_DATA.entries.length, label: 'Papers, IP and awards', tone: 'tone-violet' },
@@ -431,9 +527,9 @@ export default function Home() {
                 { value: SKILLS_DATA.skills.length, label: 'Tools in daily use', tone: 'tone-amber' },
                 { value: '3.52', label: 'CGPA, ITERA', tone: 'tone-pink' },
               ].map((fact, idx) => (
-                <div
+                <StaggerItem
                   key={fact.label}
-                  className={`${fact.tone} tone-card flex flex-col gap-1 rounded-2xl p-4 ${
+                  className={`${fact.tone} tone-card lift-on-hover flex flex-col gap-1 rounded-2xl p-4 ${
                     idx === 4 ? 'col-span-2 md:col-span-1' : ''
                   }`}
                 >
@@ -442,11 +538,11 @@ export default function Home() {
                     {fact.label}
                   </dt>
                   <dd className="order-1 text-3xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)]">
-                    {fact.value}
+                    <CountUp value={fact.value} />
                   </dd>
-                </div>
+                </StaggerItem>
               ))}
-            </dl>
+            </Stagger>
           </div>
         </section>
 
@@ -496,9 +592,9 @@ export default function Home() {
                   <h3 className="font-micro text-[10px] uppercase tracking-wider text-[var(--rpg-gold)]">
                     Education
                   </h3>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {EDUCATION_DATA.entries.map((item) => (
-                      <div key={item.institution} className="rpg-window flex items-center gap-3.5 p-4">
+                      <StaggerItem key={item.institution} className="rpg-window lift-on-hover flex items-center gap-3.5 p-4">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-1">
                           <Avatar className="h-10 w-10 bg-[#ffffff]">
                             <AvatarImage
@@ -520,9 +616,9 @@ export default function Home() {
                           </h4>
                           <p className="text-xs text-[var(--rpg-ink-soft)]">{item.institution}</p>
                         </div>
-                      </div>
+                      </StaggerItem>
                     ))}
-                  </div>
+                  </Stagger>
                 </div>
               </div>
 
@@ -534,9 +630,9 @@ export default function Home() {
                 <p className="mt-1 text-xs sm:text-sm text-[var(--rpg-ink-soft)]">
                   Primary engineering and analytical disciplines applied across production and research projects.
                 </p>
-                <div className="mt-4 space-y-3">
+                <Stagger className="mt-4 space-y-3">
                   {ABOUT_DATA.stats.map((stat, idx) => (
-                    <div key={stat.label} className="rpg-slot flex items-start justify-between gap-3 p-3.5">
+                    <StaggerItem key={stat.label} className="rpg-slot flex items-start justify-between gap-3 p-3.5">
                       <div className="flex items-start gap-2.5">
                         <span
                           aria-hidden="true"
@@ -549,9 +645,9 @@ export default function Home() {
                       <Badge variant={idx % 2 === 0 ? 'lavender' : 'emerald'} className="shrink-0">
                         {ATTRIBUTE_BRANCH_LABELS[idx] || 'Core'}
                       </Badge>
-                    </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </Stagger>
               </div>
             </div>
           </SectionWrapper>
@@ -601,13 +697,14 @@ export default function Home() {
                           setSelectedCategory(cat.id);
                           setShowAllProjects(false);
                         }}
-                        className={`min-h-[44px] sm:min-h-[36px] rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
+                        className={`relative min-h-[44px] sm:min-h-[36px] rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
                           isActive
-                            ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
+                            ? 'border-transparent text-[var(--rpg-gold-ink)]'
                             : 'border-[var(--rpg-border)] bg-[var(--rpg-surface)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
                         }`}
                       >
-                        {cat.label} ({count})
+                        {isActive && <ActivePill layoutId="project-filter" />}
+                        <span className="relative">{cat.label} ({count})</span>
                       </button>
                     );
                   })}
@@ -673,30 +770,43 @@ export default function Home() {
                 <>
                   {/* Featured project */}
                   {featuredProject && (
-                    <QuestCard
-                      project={featuredProject}
-                      featured
-                      isLoaded={isLoaded}
-                      isViewed={isViewed}
-                      markAsViewed={markAsViewed}
-                      onPointerMove={handleCardPointerMove}
-                    />
+                    <FadeSwap swapKey={`${featuredProject.category}-${featuredProject.title}`}>
+                      <QuestCard
+                        project={featuredProject}
+                        featured
+                        isLoaded={isLoaded}
+                        isViewed={isViewed}
+                        markAsViewed={markAsViewed}
+                        onPointerMove={handleCardPointerMove}
+                      />
+                    </FadeSwap>
                   )}
 
-                  {/* Remaining projects grid */}
+                  {/* Remaining projects grid: cards slide into their new slots when the filter changes */}
                   {gridProjects.length > 0 && (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                      {gridProjects.map((project) => (
-                        <QuestCard
-                          key={`${project.category}-${project.title}`}
-                          project={project}
-                          featured={false}
-                          isLoaded={isLoaded}
-                          isViewed={isViewed}
-                          markAsViewed={markAsViewed}
-                          onPointerMove={handleCardPointerMove}
-                        />
-                      ))}
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {gridProjects.map((project) => (
+                          <motion.div
+                            key={`${project.category}-${project.title}`}
+                            layout
+                            className="h-full"
+                            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+                            transition={{ duration: 0.35, ease: EASE_OUT }}
+                          >
+                            <QuestCard
+                              project={project}
+                              featured={false}
+                              isLoaded={isLoaded}
+                              isViewed={isViewed}
+                              markAsViewed={markAsViewed}
+                              onPointerMove={handleCardPointerMove}
+                            />
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   )}
 
@@ -749,27 +859,28 @@ export default function Home() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setSelectedSkillBranch(tab.id as SkillGroup)}
-                      className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                      className={`relative min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
+                          ? 'border-transparent text-[var(--rpg-gold-ink)]'
                           : 'border-[var(--rpg-border)] bg-[var(--rpg-surface)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
                       }`}
                     >
-                      {tab.label}
+                      {isActive && <ActivePill layoutId="skill-filter" />}
+                      <span className="relative">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
 
               <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_330px]">
-                {/* Skill categories */}
-                <div className="space-y-5">
+                {/* Skill categories: replay the stagger each time the branch filter changes */}
+                <Stagger key={selectedSkillBranch} step={0.05} onMount className="space-y-5">
                   {visibleSkillBranches.map((branch) => {
                     const branchSkills = filteredSkills.filter((s) => s.group === branch.id);
                     if (branchSkills.length === 0) return null;
 
                     return (
-                      <div key={branch.id} className="rpg-window p-4 sm:p-5">
+                      <StaggerItem key={branch.id} className="rpg-window p-4 sm:p-5">
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rpg-border)] pb-2.5">
                           <div>
                             <h3 className="font-display text-sm sm:text-base font-bold text-[var(--rpg-ink)]">
@@ -793,7 +904,7 @@ export default function Home() {
                                 onClick={() => setActiveSkillName(skill.name)}
                                 onFocus={() => setActiveSkillName(skill.name)}
                                 onPointerMove={handleCardPointerMove}
-                                className={`rpg-card-sheen flex min-h-[112px] flex-col items-center justify-between rounded-lg border p-3 text-center transition-colors ${
+                                className={`rpg-card-sheen lift-on-hover flex min-h-[112px] flex-col items-center justify-between rounded-lg border p-3 text-center transition-colors ${
                                   isSelected
                                     ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]'
                                     : 'border-[var(--rpg-border)] bg-[var(--rpg-bg)] hover:border-[var(--rpg-gold-border)]'
@@ -865,10 +976,10 @@ export default function Home() {
                             );
                           })}
                         </div>
-                      </div>
+                      </StaggerItem>
                     );
                   })}
-                </div>
+                </Stagger>
 
                 {/* Sticky skill details panel */}
                 {activeSkill && (
@@ -886,6 +997,7 @@ export default function Home() {
                       </Badge>
                     </div>
 
+                    <FadeSwap swapKey={activeSkill.name} className="space-y-4">
                     <div className="flex items-center gap-3.5">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[#ffffff] p-2">
                         <Image
@@ -910,6 +1022,7 @@ export default function Home() {
                     <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
                       {activeSkill.description}
                     </p>
+                    </FadeSwap>
 
                     <div className="rpg-slot p-3 text-xs text-[var(--rpg-ink-soft)]">
                       Select a skill on the left to see what it covers and which projects use it.
@@ -933,7 +1046,7 @@ export default function Home() {
               </span>
             }
           >
-            <div className="space-y-3">
+            <Stagger className="space-y-3">
               {PUBLICATIONS_DATA.entries.map((item, idx) => {
                 const publicationId = `publication-${idx}`;
                 const isPublicationViewed = isViewed(publicationId);
@@ -944,10 +1057,11 @@ export default function Home() {
                   : 'JOURNAL PAPER';
 
                 return (
-                  <Dialog key={publicationId}>
+                  <StaggerItem key={publicationId}>
+                  <Dialog>
                     <div
                       onPointerMove={handleCardPointerMove}
-                      className="rpg-window rpg-card-sheen flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                      className="rpg-window rpg-card-sheen lift-on-hover flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1045,9 +1159,10 @@ export default function Home() {
                       </div>
                     </DialogContent>
                   </Dialog>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </Stagger>
           </SectionWrapper>
 
           {/* Certifications */}
@@ -1063,12 +1178,12 @@ export default function Home() {
               </span>
             }
           >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {CERTIFICATIONS_DATA.entries.map((item) => (
+                <StaggerItem key={item.credentialId} className="h-full">
                 <div
-                  key={item.credentialId}
                   onPointerMove={handleCardPointerMove}
-                  className="rpg-window rpg-card-sheen flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+                  className="rpg-window rpg-card-sheen lift-on-hover flex h-full flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)] text-[var(--rpg-gold)]">
@@ -1095,8 +1210,9 @@ export default function Home() {
                     </a>
                   </Button>
                 </div>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </SectionWrapper>
 
           {/* Contact */}
@@ -1153,25 +1269,36 @@ export default function Home() {
                     size="default"
                     onClick={handleCopyEmail}
                   >
-                    {copiedEmail ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Email Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Email</span>
-                      </>
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={copiedEmail ? 'copied' : 'copy'}
+                        className="inline-flex items-center gap-2"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>Email Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                            <span>Copy Email</span>
+                          </>
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
                   </Button>
                 </div>
               </div>
 
               {/* Direct Communication Channels */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {CONTACT_DATA.contacts.map((contact) => (
-                  <div key={contact.name} className="rpg-slot flex items-start gap-3 p-3.5">
+                  <StaggerItem key={contact.name} className="rpg-slot lift-on-hover flex items-start gap-3 p-3.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rpg-gold-border)] bg-[var(--rpg-surface)] text-[var(--rpg-gold)]">
                       <contact.icon className="h-4 w-4" aria-hidden="true" />
                     </div>
@@ -1199,9 +1326,9 @@ export default function Home() {
                         </p>
                       )}
                     </div>
-                  </div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
           </SectionWrapper>
         </div>
@@ -1241,13 +1368,13 @@ function QuestCard({
     <Dialog>
       <article
         onPointerMove={onPointerMove}
-        className={`rpg-card-sheen flex h-full flex-col overflow-hidden ${
+        className={`rpg-card-sheen lift-on-hover flex h-full flex-col overflow-hidden ${
           featured ? 'rpg-window-gilded md:flex-row' : 'rpg-window'
         }`}
       >
         {/* Project screenshot */}
         <div
-          className={`relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
+          className={`card-media relative shrink-0 overflow-hidden bg-[#0e0b1a] ${
             featured
               ? 'h-56 w-full border-b border-[var(--rpg-border)] md:h-auto md:w-[360px] md:border-b-0 md:border-r'
               : 'h-48 w-full border-b border-[var(--rpg-border)]'

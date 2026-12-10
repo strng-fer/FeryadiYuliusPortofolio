@@ -1,6 +1,6 @@
 # Portfolio Design System: Paper & Ink, multi-hue
 
-Dial: ENERGY 3 / RHYTHM 3 / MOTION 1
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
 
 Direction: inspired by the layout language of https://archify.si/ (clean editorial product page), then varied: multi-hue palette, aurora glow instead of a single arc, gradient-framed showcase, colored fact cards, per-section color tones. Brand assets and copy from that site are not reused.
 
@@ -38,4 +38,11 @@ Section tones cycle by index (`SectionWrapper`): 01 blue, 02 violet, 03 coral, 0
 
 ## 4. Motion
 
-Hover tint on cards and color transitions only. No looping animation.
+Helpers live in `src/components/motion.tsx` (framer-motion). One easing curve, `EASE_OUT` `[0.22, 1, 0.36, 1]`.
+
+- Hero: text block staggers in on load. The name types once, then the role line cycles forever: "Data Scientist & AI Engineer", then "Data Analyst" (type, hold 2.2s with a blinking caret, delete, next). The showcase window rises in after the text block. Switching a showcase tab slides the active pill and fades in the new screenshot and copy.
+- Sections: header and body fade up once when they scroll into view. Lists (education, focus areas, papers, certificates, contacts, key results) stagger in.
+- Fact cards count up from 0 the first time they are seen; screen readers get the final value directly.
+- Filter tabs (projects, skills, experience): the active background slides between buttons. Project cards animate into their new grid slots on filter change; skill and role detail panes fade in on selection.
+- Hover: cards lift 3px, project screenshots zoom 4.5%, direction arrows nudge 2px. Buttons press to 97%.
+- Every animation plays once per trigger, except the hero role typewriter, which loops at the owner's request. `prefers-reduced-motion` turns transforms off (`MotionConfig reducedMotion="user"` plus CSS overrides).

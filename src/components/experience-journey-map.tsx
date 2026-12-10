@@ -14,6 +14,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ActivePill, FadeSwap, Stagger, StaggerItem } from '@/components/motion';
 
 export interface JourneyMilestone {
   id: string;
@@ -305,13 +306,14 @@ export function ExperienceJourneyMap() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(tab.id as 'all' | 'ai' | 'teaching')}
-                className={`min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                className={`relative min-h-[44px] sm:min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                   isActive
-                    ? 'border-[var(--rpg-gold-border)] bg-[var(--rpg-gold-fill)] text-[var(--rpg-gold-ink)]'
+                    ? 'border-transparent text-[var(--rpg-gold-ink)]'
                     : 'border-[var(--rpg-border)] bg-[var(--rpg-inset)] text-[var(--rpg-ink-soft)] hover:border-[var(--rpg-gold-border)] hover:text-[var(--rpg-gold)]'
                 }`}
               >
-                {tab.label}
+                {isActive && <ActivePill layoutId="journey-filter" />}
+                <span className="relative">{tab.label}</span>
               </button>
             );
           })}
@@ -443,7 +445,7 @@ export function ExperienceJourneyMap() {
 
       {/* Selected role details */}
       <div className="rpg-window-gilded p-5 sm:p-6">
-        <div className="space-y-5">
+        <FadeSwap swapKey={selectedMilestone.id} className="space-y-5">
           {/* Header Spread */}
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-3.5">
@@ -526,9 +528,9 @@ export function ExperienceJourneyMap() {
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Key Results</span>
               </h4>
-              <div className="space-y-2">
+              <Stagger onMount step={0.07} className="space-y-2">
                 {selectedMilestone.impactPoints.map((point, index) => (
-                  <div key={index} className="rpg-slot flex items-start gap-2.5 p-3">
+                  <StaggerItem key={index} className="rpg-slot flex items-start gap-2.5 p-3">
                     <span
                       aria-hidden="true"
                       className="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-[var(--rpg-gold)]"
@@ -536,9 +538,9 @@ export function ExperienceJourneyMap() {
                     <p className="text-xs sm:text-sm leading-relaxed text-[var(--rpg-ink)]">
                       {point}
                     </p>
-                  </div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
           </div>
 
@@ -583,7 +585,7 @@ export function ExperienceJourneyMap() {
               </Button>
             </div>
           </div>
-        </div>
+        </FadeSwap>
       </div>
     </div>
   );
