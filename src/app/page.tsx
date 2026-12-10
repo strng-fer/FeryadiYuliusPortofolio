@@ -76,8 +76,8 @@ import {
 // `accent` is the part set in the italic serif.
 const HERO_NAME = 'Feryadi Yulius';
 const HERO_ROLES = [
-  { plain: 'Data Scientist & ', accent: 'AI Engineer' },
-  { plain: 'Data ', accent: 'Analyst' },
+  { plain: 'Computer Vision & ', accent: 'AI Engineer' },
+  { plain: 'Data Scientist & ', accent: 'Data Analyst' },
 ] as const;
 const HERO_ROLE_LENGTHS = HERO_ROLES.map((r) => r.plain.length + r.accent.length);
 // The longest role sits invisibly under the typed one so the hero height never jumps.
@@ -96,7 +96,7 @@ function HeroHeading() {
 
   return (
     <h1 className="mx-auto mt-7 max-w-5xl text-[var(--rpg-ink)]">
-      <span className="sr-only">Feryadi Yulius, Data Scientist, AI Engineer and Data Analyst</span>
+      <span className="sr-only">Feryadi Yulius, Computer Vision and AI Engineer, Data Scientist and Data Analyst</span>
       <span
         aria-hidden="true"
         className="block text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.98] tracking-[-0.05em]"
