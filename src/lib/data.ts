@@ -376,6 +376,41 @@ export const PROJECTS_DATA: {
             link: "https://github.com/strng-fer/supply-chain-intelligence-copilot"
         },
         {
+            title: l("Indonesia Regional Intelligence", "Indonesia Regional Intelligence"),
+            category: "data-analytics",
+            description: l(
+                "Interactive Power BI dashboard and insight report on economic and social conditions across Indonesia's 38 provinces. The project combines official BPS data from 2024–2025 to compare gross regional domestic product, human development, poverty, and open unemployment.",
+                "Dashboard Power BI interaktif dan laporan analisis kondisi ekonomi dan sosial di 38 provinsi Indonesia. Proyek ini menggabungkan data resmi BPS 2024–2025 untuk membandingkan PDRB, Indeks Pembangunan Manusia (IPM), kemiskinan, dan Tingkat Pengangguran Terbuka (TPT)."
+            ),
+            image: "/images/indonesia-regional-intelligence.webp",
+            dataAiHint: "indonesia regional economics power bi dashboard",
+            skills: ["Power BI", "DAX", "Python", "Data Modeling", "Data Quality", "Data Visualization"],
+            keyFeatures: [
+                l(
+                    "A Python pipeline prepares 581 observations from nine BPS tables and reconciles the results against the original publications.",
+                    "Pipeline Python menyiapkan 581 observasi dari sembilan tabel BPS dan mencocokkan hasilnya dengan publikasi sumber."
+                ),
+                l(
+                    "A star schema and 30 DAX measures support six report pages with region and period filters, province drill-through, and links to source tables.",
+                    "Star schema dan 30 measure DAX mendukung enam halaman laporan dengan filter wilayah dan periode, drill-through provinsi, serta tautan ke tabel sumber."
+                ),
+                l(
+                    "The insight report documents five cross-province findings, including how poverty rates and population counts can lead to different priorities.",
+                    "Laporan analisis merangkum lima temuan antarprovinsi, termasuk bagaimana persentase dan jumlah penduduk miskin dapat menghasilkan prioritas yang berbeda."
+                )
+            ],
+            techStack: ["Python", "Power BI", "DAX"],
+            focus: [
+                l("Business Intelligence", "Business Intelligence"),
+                l("Regional Economic Analysis", "Analisis Ekonomi Regional"),
+                l("Data Quality", "Kualitas Data")
+            ],
+            year: l("2026", "2026"),
+            collaborators: ["Feryadi Yulius"],
+            link: "https://app.powerbi.com/view?r=eyJrIjoiNTY0NGQxOGYtMzI1MC00NGZjLWE1YTAtZjc3NTUwN2IwOGIyIiwidCI6IjgyMTE5NTA1LTdmNTYtNGUxZC04NTlhLWJiZWFjODNhNzhhMCIsImMiOjEwfQ%3D%3D",
+            relatedUrl1: "https://github.com/strng-fer/indonesia-regional-intelligence"
+        },
+        {
             title: l("MPL ID Season 18: Scraper, Dataset & Power BI Dashboard", "MPL ID Season 18: Scraper, Dataset & Dashboard Power BI"),
             category: "data-analytics",
             description: l(
