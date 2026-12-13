@@ -21,6 +21,26 @@ const BANNERS = [
     floatLeft: '7 analytics views', floatRight: '4-role approvals',
   },
   {
+    id: 'indonesia-regional-intelligence', tone: 'coral',
+    label: ['Data Analytics', '2026'],
+    title: 'Indonesia Regional <em>Intelligence</em>',
+    sub: 'A Power BI dashboard on economic and social indicators across 38 provinces.',
+    tags: ['Power BI', 'DAX', 'Python', 'BPS Data'],
+    left: { type: 'flow', file: 'data pipeline', steps: [
+      ['Archive BPS releases', '2024–2025'],
+      ['Prepare tables', 'Python'],
+      ['Verify source figures', '43 checks'],
+      ['Build the data model', '30 DAX measures'],
+      ['Publish the report', '6 pages'],
+    ] },
+    right: { type: 'hbars', file: 'poverty rate', items: [
+      { label: 'Central Papua', value: 29.45 / 30, display: '29.45%' },
+      { label: 'East Java', value: 9.30 / 30, display: '9.30%' },
+      { label: 'Indonesia', value: 8.25 / 30, display: '8.25%' },
+    ], caption: 'September 2025 · BPS · Scale 0–30%' },
+    floatLeft: '581 observations', floatRight: '38 provinces',
+  },
+  {
     id: 'mpl-season-18', tone: 'violet',
     label: ['Data Analytics', '2026'],
     title: 'MPL ID <em>Season 18</em>',

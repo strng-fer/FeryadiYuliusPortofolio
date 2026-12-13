@@ -382,7 +382,7 @@ export const PROJECTS_DATA: {
                 "Interactive Power BI dashboard and insight report on economic and social conditions across Indonesia's 38 provinces. The project combines official BPS data from 2024–2025 to compare gross regional domestic product, human development, poverty, and open unemployment.",
                 "Dashboard Power BI interaktif dan laporan analisis kondisi ekonomi dan sosial di 38 provinsi Indonesia. Proyek ini menggabungkan data resmi BPS 2024–2025 untuk membandingkan PDRB, Indeks Pembangunan Manusia (IPM), kemiskinan, dan Tingkat Pengangguran Terbuka (TPT)."
             ),
-            image: "/images/indonesia-regional-intelligence.webp",
+            image: "/images/projects/indonesia-regional-intelligence.webp",
             dataAiHint: "indonesia regional economics power bi dashboard",
             skills: ["Power BI", "DAX", "Python", "Data Modeling", "Data Quality", "Data Visualization"],
             keyFeatures: [
