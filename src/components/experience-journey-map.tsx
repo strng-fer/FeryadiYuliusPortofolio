@@ -407,7 +407,7 @@ export function ExperienceJourneyMap() {
       </div>
 
       {/* Scrollable timeline */}
-      <div className="rpg-window relative overflow-hidden p-3 sm:p-4">
+      <div data-collab="exp-timeline" className="rpg-window relative overflow-hidden p-3 sm:p-4">
         {/* Atmospheric Cartography SVG Backdrop */}
         <svg
           aria-hidden="true"
@@ -534,6 +534,7 @@ export function ExperienceJourneyMap() {
 
       {/* Selected role details */}
       <div
+        data-collab="exp-details"
         className="rpg-window-gilded p-5 sm:p-6"
         onKeyDown={(e) => {
           // Left/right anywhere in the details panel steps through the roles

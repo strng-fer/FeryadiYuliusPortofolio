@@ -45,6 +45,7 @@ import { Footer } from '@/components/footer';
 import { ExperienceJourneyMap } from '@/components/experience-journey-map';
 import { FloatingRobotButton } from '@/components/floating-robot-button';
 import { HeroBackgroundSlideshow } from '@/components/hero-background-slideshow';
+import { CollabCursors, type CollabActor } from '@/components/collab-cursors';
 import { ProjectImage } from '@/components/project-image';
 import { RetroNotificationBadge } from '@/components/ui/retro-notification-badge';
 import { ProjectCategory } from '@/lib/data';
@@ -100,6 +101,7 @@ function HeroHeading() {
       </span>
       <span
         aria-hidden="true"
+        data-collab="role"
         className="mt-4 grid text-[clamp(1.35rem,3.4vw,2.6rem)] font-medium leading-tight tracking-[-0.03em] text-[var(--rpg-ink-soft)]"
       >
         <span className="invisible [grid-area:1/1]">
@@ -296,6 +298,152 @@ export default function Home() {
       ? heroProject.link
       : undefined;
 
+  // Once the visitor touches the showcase tabs, the demo cursor stops switching them.
+  const heroTabsTouchedRef = useRef(false);
+  const collabActors: CollabActor[] = [
+    {
+      name: 'Claude Code',
+      color: '#e11d48',
+      startDelay: 2600,
+      script: [
+        { type: 'move', target: 'intro', anchor: { x: 0.25, y: 0.55 } },
+        { type: 'select', target: 'intro' },
+        { type: 'type', text: t.collab.introNote },
+        { type: 'wait', ms: 1400 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'role', anchor: { x: 0.8, y: 0.7 } },
+        { type: 'select', target: 'role' },
+        { type: 'wait', ms: 2600 },
+        { type: 'deselect' },
+        { type: 'wait', ms: 1800 },
+      ],
+    },
+    {
+      name: 'Antigravity',
+      color: '#2563eb',
+      startDelay: 4200,
+      script: [
+        { type: 'move', target: 'tab-next', anchor: { x: 0.6, y: 0.65 } },
+        { type: 'wait', ms: 350 },
+        {
+          type: 'click',
+          skip: () => heroTabsTouchedRef.current,
+          run: () => setHeroProjectIdx((i) => (i + 1) % heroProjects.length),
+        },
+        { type: 'wait', ms: 700 },
+        { type: 'move', target: 'showcase-image', anchor: { x: 0.55, y: 0.5 } },
+        { type: 'select', target: 'showcase-image' },
+        { type: 'type', text: t.collab.imageNote },
+        { type: 'wait', ms: 1500 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'open-project', anchor: { x: 0.5, y: 0.6 } },
+        { type: 'wait', ms: 3200 },
+      ],
+    },
+    {
+      name: 'OpenCode',
+      color: '#0f766e',
+      startDelay: 6000,
+      script: [
+        { type: 'move', target: 'fact-0', anchor: { x: 0.7, y: 0.7 } },
+        { type: 'select', target: 'fact-0' },
+        { type: 'type', text: t.collab.factNote },
+        { type: 'wait', ms: 1200 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'fact-3', anchor: { x: 0.6, y: 0.7 } },
+        { type: 'select', target: 'fact-3' },
+        { type: 'wait', ms: 1600 },
+        { type: 'deselect' },
+        { type: 'move', target: 'copy', anchor: { x: 0.5, y: 0.6 } },
+        { type: 'click' },
+        { type: 'wait', ms: 3000 },
+      ],
+    },
+    // Below the hero: one cursor per stretch of the page, so there is company all the way down.
+    {
+      name: 'Codex',
+      color: '#c2410c',
+      startDelay: 1500,
+      script: [
+        { type: 'move', target: 'about-bio', anchor: { x: 0.6, y: 0.7 } },
+        { type: 'select', target: 'about-bio' },
+        { type: 'type', text: t.collab.bioNote },
+        { type: 'wait', ms: 1400 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'about-focus', anchor: { x: 0.4, y: 0.4 } },
+        { type: 'select', target: 'about-focus' },
+        { type: 'wait', ms: 1800 },
+        { type: 'deselect' },
+        { type: 'move', target: 'exp-timeline', anchor: { x: 0.35, y: 0.5 } },
+        { type: 'wait', ms: 900 },
+        { type: 'move', target: 'exp-details', anchor: { x: 0.55, y: 0.35 } },
+        { type: 'select', target: 'exp-details' },
+        { type: 'type', text: t.collab.expNote },
+        { type: 'wait', ms: 1400 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'wait', ms: 2000 },
+      ],
+    },
+    {
+      name: 'Kiro',
+      color: '#7c3aed',
+      startDelay: 2500,
+      script: [
+        { type: 'move', target: 'projects-search', anchor: { x: 0.3, y: 0.5 } },
+        { type: 'select', target: 'projects-search' },
+        { type: 'type', text: t.collab.searchNote },
+        { type: 'wait', ms: 1200 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'projects-filter', anchor: { x: 0.7, y: 0.5 } },
+        { type: 'wait', ms: 900 },
+        { type: 'move', target: 'projects-featured', anchor: { x: 0.3, y: 0.45 } },
+        { type: 'select', target: 'projects-featured' },
+        { type: 'type', text: t.collab.projectNote },
+        { type: 'wait', ms: 1400 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'skills-active', anchor: { x: 0.5, y: 0.4 } },
+        { type: 'click' },
+        { type: 'move', target: 'skills-details', anchor: { x: 0.6, y: 0.4 } },
+        { type: 'select', target: 'skills-details' },
+        { type: 'wait', ms: 1800 },
+        { type: 'deselect' },
+        { type: 'wait', ms: 2000 },
+      ],
+    },
+    {
+      name: 'Pi',
+      color: '#a16207',
+      startDelay: 3500,
+      script: [
+        { type: 'move', target: 'research-first', anchor: { x: 0.35, y: 0.5 } },
+        { type: 'select', target: 'research-first' },
+        { type: 'type', text: t.collab.researchNote },
+        { type: 'wait', ms: 1300 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'research-abstract', anchor: { x: 0.5, y: 0.6 } },
+        { type: 'wait', ms: 900 },
+        { type: 'move', target: 'cert-verify', anchor: { x: 0.5, y: 0.6 } },
+        { type: 'wait', ms: 1200 },
+        { type: 'move', target: 'contact-heading', anchor: { x: 0.6, y: 0.7 } },
+        { type: 'select', target: 'contact-heading' },
+        { type: 'type', text: t.collab.contactNote },
+        { type: 'wait', ms: 1400 },
+        { type: 'erase' },
+        { type: 'deselect' },
+        { type: 'move', target: 'contact-copy', anchor: { x: 0.5, y: 0.6 } },
+        { type: 'wait', ms: 2400 },
+      ],
+    },
+  ];
+
   return (
     <div className="relative min-h-screen text-[var(--rpg-ink)] font-body">
       <Header />
@@ -326,7 +474,7 @@ export default function Home() {
             </StaggerItem>
 
             <StaggerItem>
-            <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--rpg-ink-soft)]">
+            <p data-collab="intro" className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--rpg-ink-soft)]">
               {t.hero.intro}
             </p>
             </StaggerItem>
@@ -339,6 +487,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
+                  data-collab="copy"
                   aria-label={t.hero.copyEmailAria}
                   className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--rpg-inset)] px-2.5 font-code text-[11px] text-[var(--rpg-ink-soft)] transition-colors hover:text-[var(--rpg-ink)] active:scale-95"
                 >
@@ -404,7 +553,11 @@ export default function Home() {
                 <div
                   role="tablist"
                   aria-label={t.hero.featuredAria}
-                  onKeyDown={(e) => handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true })}
+                  onKeyDown={(e) => {
+                    heroTabsTouchedRef.current = true;
+                    handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true });
+                  }}
+                  onPointerDown={() => (heroTabsTouchedRef.current = true)}
                   className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
                 >
                   {heroProjects.map((project, idx) => {
@@ -417,6 +570,7 @@ export default function Home() {
                         aria-selected={isActive}
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => setHeroProjectIdx(idx)}
+                        data-collab={idx === (heroProjectIdx + 1) % heroProjects.length ? 'tab-next' : undefined}
                         className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] transition-colors sm:min-h-[34px] ${
                           isActive
                             ? 'border-transparent font-medium text-[var(--rpg-ink)]'
@@ -443,14 +597,14 @@ export default function Home() {
                 </div>
 
                 {heroProjectLink ? (
-                  <Button asChild size="sm" variant="outline" className="shrink-0">
+                  <Button asChild size="sm" variant="outline" className="shrink-0" data-collab="open-project">
                     <a href={heroProjectLink} target="_blank" rel="noopener noreferrer">
                       <span>{t.hero.openProject}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </Button>
                 ) : (
-                  <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => heroProject && openProject(heroProject.key)}>
+                  <Button type="button" size="sm" variant="outline" className="shrink-0" data-collab="open-project" onClick={() => heroProject && openProject(heroProject.key)}>
                     <span>{t.hero.seeDetails}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
@@ -463,6 +617,7 @@ export default function Home() {
                     type="button"
                     onClick={() => openProject(heroProject.key)}
                     aria-label={`${t.hero.seeDetails}: ${heroProject.title}`}
+                    data-collab="showcase-image"
                     className="relative aspect-[16/10] cursor-pointer overflow-hidden bg-[var(--rpg-inset)] md:aspect-auto md:min-h-[380px]"
                   >
                     <FadeSwap
@@ -534,7 +689,7 @@ export default function Home() {
                     <span aria-hidden="true" className="tone-dot h-1.5 w-1.5 shrink-0 rounded-full" />
                     {fact.label}
                   </dt>
-                  <dd className="order-1 text-3xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)]">
+                  <dd data-collab={`fact-${idx}`} className="order-1 text-3xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)]">
                     <CountUp value={fact.value} />
                   </dd>
                 </StaggerItem>
@@ -557,7 +712,7 @@ export default function Home() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
               {/* Left: Biography + Education */}
               <div className="space-y-5">
-                <div className="rpg-window p-5 sm:p-6">
+                <div data-collab="about-bio" className="rpg-window p-5 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--rpg-gold-border)] bg-[var(--rpg-inset)]">
                       <Image
@@ -620,7 +775,7 @@ export default function Home() {
               </div>
 
               {/* Right: Core focus areas */}
-              <div className="rpg-window-gilded p-5 sm:p-6">
+              <div data-collab="about-focus" className="rpg-window-gilded p-5 sm:p-6">
                 <h3 className="font-display text-lg font-bold text-[var(--rpg-ink)]">
                   {t.about.focusTitle}
                 </h3>
@@ -679,6 +834,7 @@ export default function Home() {
                 <div
                   role="tablist"
                   aria-label={t.projects.filterAria}
+                  data-collab="projects-filter"
                   onKeyDown={(e) => handleArrowNav(e, { selector: '[role="tab"]', activate: true, loop: true })}
                   className="flex flex-wrap gap-2"
                 >
@@ -709,7 +865,7 @@ export default function Home() {
                   })}
                 </div>
 
-                <div className="relative w-full md:w-72">
+                <div data-collab="projects-search" className="relative w-full md:w-72">
                   <Search
                     className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--rpg-ink-soft)]"
                     aria-hidden="true"
@@ -774,6 +930,7 @@ export default function Home() {
                   >
                   {/* Featured project */}
                   {featuredProject && (
+                    <div data-collab="projects-featured">
                     <FadeSwap swapKey={featuredProject.key}>
                       <QuestCard
                         project={featuredProject}
@@ -784,6 +941,7 @@ export default function Home() {
                         onPointerMove={handleCardPointerMove}
                       />
                     </FadeSwap>
+                    </div>
                   )}
 
                   {/* Remaining projects grid: cards slide into their new slots when the filter changes */}
@@ -937,6 +1095,7 @@ export default function Home() {
                                 type="button"
                                 aria-pressed={isSelected}
                                 data-skill
+                                data-collab={isSelected ? 'skills-active' : undefined}
                                 onClick={() => setActiveSkillName(skill.name)}
                                 onFocus={() => setActiveSkillName(skill.name)}
                                 onPointerMove={handleCardPointerMove}
@@ -1022,6 +1181,7 @@ export default function Home() {
                   <aside
                     aria-live="polite"
                     aria-label={t.skills.detailsAria}
+                    data-collab="skills-details"
                     className="rpg-window-gilded space-y-4 p-5 lg:sticky lg:top-24"
                   >
                     <div className="flex items-center justify-between border-b border-[var(--rpg-border)] pb-3">
@@ -1096,6 +1256,7 @@ export default function Home() {
                   <Dialog>
                     <div
                       onPointerMove={handleCardPointerMove}
+                      data-collab={idx === 0 ? 'research-first' : undefined}
                       className="rpg-window rpg-card-sheen lift-on-hover flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
@@ -1125,6 +1286,7 @@ export default function Home() {
                           variant="outline"
                           size="sm"
                           data-abstract
+                          data-collab={idx === 0 ? 'research-abstract' : undefined}
                           onClick={() => markAsViewed(publicationId)}
                           className="shrink-0"
                         >
@@ -1218,7 +1380,7 @@ export default function Home() {
               className="grid grid-cols-1 gap-4 md:grid-cols-2"
               onKeyDown={(e) => handleArrowNav(e, { selector: '[data-verify]', mode: 'grid' })}
             >
-              {CERTIFICATIONS_DATA.entries.map((item) => (
+              {CERTIFICATIONS_DATA.entries.map((item, idx) => (
                 <StaggerItem key={item.credentialId} className="h-full">
                 <div
                   onPointerMove={handleCardPointerMove}
@@ -1243,7 +1405,7 @@ export default function Home() {
                   </div>
 
                   <Button asChild variant="emerald" size="sm" className="shrink-0">
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" data-verify>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" data-verify data-collab={idx === 0 ? 'cert-verify' : undefined}>
                       <span>{t.certificates.verify}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
@@ -1270,7 +1432,7 @@ export default function Home() {
                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.contact.openToWork}</span>
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-[var(--rpg-ink)]">
+                  <h3 data-collab="contact-heading" className="font-display text-2xl font-bold text-[var(--rpg-ink)]">
                     {t.contact.heading}
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--rpg-ink-soft)]">
@@ -1306,6 +1468,7 @@ export default function Home() {
                     variant={copiedEmail ? 'emerald' : 'secondary'}
                     size="default"
                     onClick={handleCopyEmail}
+                    data-collab="contact-copy"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
@@ -1373,6 +1536,8 @@ export default function Home() {
             </div>
           </SectionWrapper>
         </div>
+
+        <CollabCursors actors={collabActors} />
       </main>
 
       <ProjectDialog

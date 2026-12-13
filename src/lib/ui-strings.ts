@@ -53,6 +53,18 @@ const en = {
     },
   },
   category: { ds: 'Data Science & AI', da: 'Data Analytics & BI' },
+  // Notes typed by the decorative collaborator cursors.
+  collab: {
+    introNote: 'Tightening this line',
+    imageNote: 'Opening the demo',
+    factNote: 'Updating the count',
+    bioNote: 'Adding a short story',
+    expNote: 'Writing role highlights',
+    searchNote: 'Searching: YOLO',
+    projectNote: 'Opening details',
+    researchNote: 'Checking the DOI',
+    contactNote: 'Drafting a reply',
+  },
   about: {
     eyebrow: 'About',
     titlePlain: 'Background and ',
@@ -236,6 +248,17 @@ const id: UIStrings = {
     },
   },
   category: { ds: 'Data Science & AI', da: 'Analitik Data & BI' },
+  collab: {
+    introNote: 'Merapikan kalimat ini',
+    imageNote: 'Membuka demo',
+    factNote: 'Memperbarui angka',
+    bioNote: 'Menambah cerita singkat',
+    expNote: 'Menulis highlight peran',
+    searchNote: 'Mencari: YOLO',
+    projectNote: 'Membuka detail',
+    researchNote: 'Mengecek DOI',
+    contactNote: 'Menyiapkan balasan',
+  },
   about: {
     eyebrow: 'Tentang',
     titlePlain: 'Latar belakang dan ',
