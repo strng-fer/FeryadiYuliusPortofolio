@@ -289,6 +289,28 @@ export interface ProjectItem {
     collaborationLogo?: string;
 }
 
+export const SIDE_PROJECTS = {
+    title: l("Side Projects", "Proyek Sampingan"),
+    items: [
+        {
+            name: "ShareAja",
+            href: "https://shareaja.my.id/",
+            description: l(
+                "Share text and code across devices without signing in.",
+                "Kirim teks dan kode antarperangkat tanpa login."
+            ),
+        },
+        {
+            name: "ShortAja",
+            href: "https://shortaja.my.id/",
+            description: l(
+                "Create custom short links and QR codes.",
+                "Buat tautan pendek dan kode QR."
+            ),
+        },
+    ],
+};
+
 export const PROJECTS_DATA: {
     title: L;
     description: L;

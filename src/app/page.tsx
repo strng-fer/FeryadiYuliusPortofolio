@@ -161,6 +161,7 @@ export default function Home() {
   const {
     ABOUT_DATA,
     PROJECTS_DATA,
+    SIDE_PROJECTS,
     PROJECT_CATEGORIES,
     SKILLS_DATA,
     EDUCATION_DATA,
@@ -829,6 +830,27 @@ export default function Home() {
                   )}
                 </>
               )}
+            </div>
+
+            <div className="mt-10 border-t border-[var(--rpg-border)] pt-6">
+              <h3 className="mb-3 text-xl font-semibold tracking-tight">{SIDE_PROJECTS.title}</h3>
+              <div className="grid gap-3 md:grid-cols-2">
+                {SIDE_PROJECTS.items.map(({ name, href, description }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rpg-slot group flex items-center justify-between gap-4 p-4 transition-colors hover:border-[var(--tone)]"
+                  >
+                    <span>
+                      <span className="font-semibold group-hover:underline">{name}</span>
+                      <span className="mt-1 block text-sm text-[var(--rpg-ink-soft)]">{description}</span>
+                    </span>
+                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[var(--tone-ink)]" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
           </SectionWrapper>
 

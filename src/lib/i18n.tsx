@@ -9,6 +9,7 @@ import {
   CONTACT_DATA,
   EDUCATION_DATA,
   PROJECTS_DATA,
+  SIDE_PROJECTS,
   PROJECT_CATEGORIES,
   PUBLICATIONS_DATA,
   SKILLS_DATA,
@@ -62,6 +63,7 @@ function buildContent(lang: Lang) {
     ABOUT_DATA: resolveLang(ABOUT_DATA, lang),
     SKILLS_DATA: resolveLang(SKILLS_DATA, lang),
     PROJECT_CATEGORIES: resolveLang(PROJECT_CATEGORIES, lang),
+    SIDE_PROJECTS: resolveLang(SIDE_PROJECTS, lang),
     PROJECTS_DATA: {
       ...resolveLang({ title: PROJECTS_DATA.title, description: PROJECTS_DATA.description }, lang),
       projects: PROJECTS_DATA.projects.map((p) => ({ ...resolveLang(p, lang), key: projectKey(p) })),
