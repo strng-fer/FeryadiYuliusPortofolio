@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { animate, motion, useMotionValue, type AnimationPlaybackControls } from 'framer-motion';
 import { EASE_OUT } from '@/components/motion';
 
@@ -40,25 +40,25 @@ class Aborted extends Error {}
 function sleep(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) return reject(new Aborted());
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(new Aborted());
-      },
-      { once: true }
-    );
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Aborted());
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
   });
 }
 
 function settle(controls: AnimationPlaybackControls[], signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
-    if (signal.aborted) return reject(new Aborted());
     const onAbort = () => {
       controls.forEach((c) => c.stop());
       reject(new Aborted());
     };
+    if (signal.aborted) return onAbort();
     signal.addEventListener('abort', onAbort, { once: true });
     Promise.all(controls).then(() => {
       signal.removeEventListener('abort', onAbort);
@@ -69,38 +69,97 @@ function settle(controls: AnimationPlaybackControls[], signal: AbortSignal) {
 
 export function CollabCursors({ actors }: { actors: CollabActor[] }) {
   const layerRef = useRef<HTMLDivElement>(null);
-  const visibleRef = useRef(false);
+  const [targets, setTargets] = useState<ReadonlyMap<string, HTMLElement>>(() => new Map());
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 768px)');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setEnabled(wide.matches && !reduce.matches);
+    const update = () => setEnabled(wide.matches && !reduce.matches && !document.hidden);
     update();
     wide.addEventListener('change', update);
     reduce.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
     return () => {
       wide.removeEventListener('change', update);
       reduce.removeEventListener('change', update);
+      document.removeEventListener('visibilitychange', update);
     };
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
-    const onVisibility = () => {
-      visibleRef.current = document.visibilityState === 'visible';
+    const root = layerRef.current?.parentElement;
+    if (!enabled || !root) return;
+
+    const selector = '[data-collab]';
+    let observed = new Set<HTMLElement>();
+    const nearby = new Set<HTMLElement>();
+    const publish = () => {
+      const next = new Map<string, HTMLElement>();
+      for (const element of observed) {
+        const key = element.dataset.collab;
+        if (key && nearby.has(element) && !next.has(key)) next.set(key, element);
+      }
+      setTargets((prev) =>
+        prev.size === next.size && [...next].every(([key, element]) => prev.get(key) === element)
+          ? prev
+          : next
+      );
     };
-    onVisibility();
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, intersectionRect } of entries) {
+        const element = target as HTMLElement;
+        if (!observed.has(element)) continue;
+        if (isIntersecting && intersectionRect.width > 0 && intersectionRect.height > 0) {
+          nearby.add(element);
+        } else {
+          nearby.delete(element);
+        }
+      }
+      publish();
+    }, { rootMargin: '120px 0px' });
+
+    const sync = () => {
+      const next = new Set(root.querySelectorAll<HTMLElement>(selector));
+      for (const element of observed) {
+        if (next.has(element)) continue;
+        observer.unobserve(element);
+        nearby.delete(element);
+      }
+      for (const element of next) {
+        if (!observed.has(element)) observer.observe(element);
+      }
+      observed = next;
+      publish();
+    };
+
+    // Tabs, filters and detail panels can replace or rename a target.
+    const hasTarget = (node: Node) =>
+      node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null);
+    const mutations = new MutationObserver((records) => {
+      if (records.some((record) =>
+        record.type === 'attributes' ||
+        Array.from(record.addedNodes).some(hasTarget) ||
+        Array.from(record.removedNodes).some(hasTarget)
+      )) sync();
+    });
+    mutations.observe(root, { subtree: true, childList: true, attributeFilter: ['data-collab'] });
+    sync();
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      setTargets(new Map());
+    };
   }, [enabled]);
 
   return (
     <div ref={layerRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-      {enabled &&
-        actors.map((actor) => (
-          <CollabCursor key={actor.name} actor={actor} layerRef={layerRef} visibleRef={visibleRef} />
-        ))}
+      {enabled && actors.map((actor) =>
+        actor.script.some((step) => step.type === 'move' && targets.has(step.target)) && (
+          <CollabCursor key={actor.name} actor={actor} layerRef={layerRef} targets={targets} />
+        )
+      )}
     </div>
   );
 }
@@ -108,44 +167,51 @@ export function CollabCursors({ actors }: { actors: CollabActor[] }) {
 function CollabCursor({
   actor,
   layerRef,
-  visibleRef,
+  targets,
 }: {
   actor: CollabActor;
   layerRef: RefObject<HTMLDivElement>;
-  visibleRef: MutableRefObject<boolean>;
+  targets: ReadonlyMap<string, HTMLElement>;
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const [shown, setShown] = useState(false);
   const [box, setBox] = useState<Box | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const noteRef = useRef<HTMLSpanElement>(null);
+  const noteTextRef = useRef<HTMLSpanElement>(null);
   const [pressed, setPressed] = useState(false);
   const [ripple, setRipple] = useState(0);
 
   // The parent rebuilds the script every render; the loop always reads the latest one.
   const actorRef = useRef(actor);
   actorRef.current = actor;
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
 
   useEffect(() => {
     const layer = layerRef.current;
     if (!layer) return;
     const ctrl = new AbortController();
     const { signal } = ctrl;
+    const noteText = document.createTextNode('');
+    noteTextRef.current?.replaceChildren(noteText);
 
+    const getTarget = (key: string) => {
+      const element = targetsRef.current.get(key);
+      return element?.isConnected && element.dataset.collab === key ? element : null;
+    };
     const find = (key: string) => {
-      const el = layer.parentElement?.querySelector<HTMLElement>(`[data-collab="${key}"]`);
+      const el = getTarget(key);
       if (!el) return null;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return null;
       const l = layer.getBoundingClientRect();
-      // Only targets on or near the screen count, so each cursor works where the visitor is reading.
-      const margin = 120;
-      const onScreen = r.bottom > -margin && r.top < window.innerHeight + margin;
-      return { left: r.left - l.left, top: r.top - l.top, width: r.width, height: r.height, onScreen };
+      return { left: r.left - l.left, top: r.top - l.top, width: r.width, height: r.height };
     };
 
-    const untilVisible = async () => {
-      while (!visibleRef.current) await sleep(400, signal);
+    const writeNote = (text: string | null) => {
+      noteText.data = text ?? '';
+      if (noteRef.current) noteRef.current.hidden = text === null;
     };
 
     let typed = '';
@@ -155,20 +221,19 @@ function CollabCursor({
       await sleep(actorRef.current.startDelay ?? 0, signal);
 
       for (;;) {
-        // A move to an off-screen target skips every step up to the next move.
-        let skipping = false;
+        let currentTarget: string | null = null;
         let acted = false;
         for (const step of actorRef.current.script) {
-          await untilVisible();
-          if (step.type !== 'move' && skipping) continue;
+          if (document.hidden || signal.aborted) return;
+          if (step.type !== 'move' && (!currentTarget || !getTarget(currentTarget))) continue;
           switch (step.type) {
             case 'move': {
+              currentTarget = null;
+              setBox(null);
+              writeNote(null);
               const b = find(step.target);
-              if (!b || !b.onScreen) {
-                skipping = true;
-                break;
-              }
-              skipping = false;
+              if (!b) break;
+              currentTarget = step.target;
               acted = true;
               const anchor = step.anchor ?? { x: 0.7, y: 0.6 };
               const jitter = () => (Math.random() - 0.5) * 0.12;
@@ -206,21 +271,23 @@ function CollabCursor({
               break;
             case 'type': {
               typed = '';
-              setNote('');
+              writeNote('');
               for (let i = 1; i <= step.text.length; i++) {
                 await sleep(45 + Math.random() * 70, signal);
+                if (!currentTarget || !getTarget(currentTarget)) break;
                 typed = step.text.slice(0, i);
-                setNote(typed);
+                writeNote(typed);
               }
               break;
             }
             case 'erase': {
               while (typed.length > 0) {
                 await sleep(28, signal);
+                if (!currentTarget || !getTarget(currentTarget)) break;
                 typed = typed.slice(0, -1);
-                setNote(typed);
+                writeNote(typed);
               }
-              setNote(null);
+              writeNote(null);
               break;
             }
             case 'click': {
@@ -228,7 +295,7 @@ function CollabCursor({
               setPressed(true);
               setRipple((r) => r + 1);
               await sleep(140, signal);
-              step.run?.();
+              if (currentTarget && getTarget(currentTarget) && !document.hidden && !step.skip?.()) step.run?.();
               setPressed(false);
               await sleep(180, signal);
               break;
@@ -246,7 +313,7 @@ function CollabCursor({
       if (!(err instanceof Aborted)) throw err;
     });
     return () => ctrl.abort();
-  }, [layerRef, visibleRef, x, y]);
+  }, [layerRef, x, y]);
 
   const { color, name } = actor;
 
@@ -254,10 +321,10 @@ function CollabCursor({
     <>
       {box && (
         <motion.div
-          className="absolute rounded-[6px] border-[1.5px]"
-          style={{ borderColor: color, backgroundColor: `${color}0d` }}
+          className="absolute left-0 top-0 rounded-[6px] border-[1.5px]"
+          style={{ x: box.left, y: box.top, width: box.width, height: box.height, borderColor: color, backgroundColor: `${color}0d` }}
           initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1, left: box.left, top: box.top, width: box.width, height: box.height }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.25, ease: EASE_OUT }}
         >
           {(['-left-[4px] -top-[4px]', '-right-[4px] -top-[4px]', '-left-[4px] -bottom-[4px]', '-right-[4px] -bottom-[4px]'] as const).map(
@@ -306,25 +373,22 @@ function CollabCursor({
             strokeLinejoin="round"
           />
         </motion.svg>
-        <motion.div
-          layout
+        <div
           className="absolute left-3.5 top-[18px] flex max-w-[240px] flex-col overflow-hidden rounded-md text-[12px] leading-tight text-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.35)]"
           style={{ backgroundColor: color }}
-          transition={{ duration: 0.2, ease: EASE_OUT }}
         >
-          <motion.span layout="position" className="whitespace-nowrap px-2 py-1 font-medium">
+          <span className="whitespace-nowrap px-2 py-1 font-medium">
             {name}
-          </motion.span>
-          {note !== null && (
-            <motion.span
-              layout="position"
-              className="whitespace-nowrap border-t border-white/25 px-2 py-1 font-code text-[11px]"
-            >
-              {note}
-              <span className="ml-px inline-block h-[11px] w-px translate-y-[2px] animate-pulse bg-white" />
-            </motion.span>
-          )}
-        </motion.div>
+          </span>
+          <span
+            ref={noteRef}
+            hidden
+            className="whitespace-nowrap border-t border-white/25 px-2 py-1 font-code text-[11px]"
+          >
+            <span ref={noteTextRef} />
+            <span className="ml-px inline-block h-[11px] w-px translate-y-[2px] animate-pulse bg-white" />
+          </span>
+        </div>
       </motion.div>
     </>
   );
